@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VEXOR CIT FF</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050505;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 15px;text-align:center;
+ background:#100608;border-bottom:1px solid #ff1838;
+}
+header h1{color:#ff193b;letter-spacing:5px}
+header p{color:#888;font-size:11px}
+.container{padding:18px;max-width:500px;margin:auto}
+.status{
+ border:1px solid #8c1025;padding:15px;
+ border-radius:12px;background:#13090c;
+ margin-bottom:20px;
+}
+.status span{color:#00e69a}
+h3{color:#ff2948;font-size:13px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+button{
+ padding:20px 8px;background:#16090c;
+ color:#ff405c;border:1px solid #b5122c;
+ border-radius:12px;font-weight:bold;
+ cursor:pointer;
+}
+button:active{background:#a20e28;color:white}
+button small{display:block;color:#aaa;margin-top:7px}
+.panel{
+ display:none;margin-top:20px;padding:18px;
+ border:1px solid #a5122a;border-radius:12px;
+ background:#10090b;
+}
+.panel.active{display:block}
+label{display:block;margin:15px 0 7px;color:#ccc}
+input,select{
+ width:100%;padding:12px;background:#090909;
+ color:white;border:1px solid #70202d;
+ border-radius:8px;
+}
+.action{width:100%;margin-top:15px;padding:13px}
+footer{text-align:center;color:#666;font-size:11px;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>VEX∅R</h1>
+<strong>CIT FF TOOL</strong>
+<p>FREE FIRE CONFIGURATION CENTER</p>
+</header>
+
+<div class="container">
+
+<div class="status">
+<h3>SYSTEM STATUS</h3>
+MODULE : <span>ONLINE</span><br><br>
+PROFILE : FREE FIRE<br><br>
+MODE : LEGIT SETTINGS
+</div>
+
+<h3>SELECT YOUR FEATURE</h3>
+
+<div class="grid">
+<button onclick="openPanel('drag')">
+AIM DRAG<small>Drag sensitivity</small>
+</button>
+
+<button onclick="openPanel('tap')">
+AIM TAP<small>Tap response guide</small>
+</button>
+
+<button onclick="openPanel('head')">
+AIMHEAD<small>Crosshair placement</small>
+</button>
+
+<button onclick="openPanel('lock')">
+LOCK<small>Control stability</small>
+</button>
+
+<button onclick="openPanel('draghead')">
+DRAGHEAD<small>Drag practice</small>
+</button>
+</div>
+
+<div class="panel" id="panel">
+<h3 id="title">CONFIGURATION</h3>
+
+<label>Control Profile</label>
+<select id="profile">
+<option>Balanced</option>
+<option>High Sensitivity</option>
+<option>Precision</option>
+</select>
+
+<label>Practice Duration</label>
+<select id="duration">
+<option>5 Minutes</option>
+<option>10 Minutes</option>
+<option>15 Minutes</option>
+</select>
+
+<button class="action" onclick="saveConfig()">
+SAVE CONFIGURATION
+</button>
+
+<p id="result" style="color:#00e69a"></p>
+</div>
+
+</div>
+
+<footer>
+VEX∅R JAILBREAK<br>
+FF LEGIT CONFIGURATION TOOL
+</footer>
+
+<script>
+let current="";
+
+const features={
+ drag:"AIM DRAG",
+ tap:"AIM TAP",
+ head:"AIMHEAD",
+ lock:"LOCK",
+ draghead:"DRAGHEAD"
+};
+
+function openPanel(id){
+ current=id;
+ document.getElementById("panel").classList.add("active");
+ document.getElementById("title").textContent=features[id];
+ document.getElementById("result").textContent="";
+ document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+}
+
+function saveConfig(){
+ const profile=document.getElementById("profile").value;
+ const duration=document.getElementById("duration").value;
+
+ document.getElementById("result").textContent=
+ "Saved: "+features[current]+" | "+profile+" | "+duration;
+}
+</script>
+
+</body>
+</html>
