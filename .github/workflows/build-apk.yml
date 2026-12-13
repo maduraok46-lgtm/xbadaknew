@@ -1,0 +1,80 @@
+# Taruh file ini di repo GitHub PRIVATE kamu (bersama folder apk_template/) di jalur: .github/workflows/build-apk.yml
+name: Build APK
+run-name: XBADAK ${{ inputs.job_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'ID job dari server'
+        required: true
+      app_name:
+        required: true
+      version_name:
+        required: true
+      version_code:
+        required: true
+      package_id:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JOB_ID: ${{ inputs.job_id }}
+      APP_NAME: ${{ inputs.app_name }}
+      VER_NAME: ${{ inputs.version_name }}
+      VER_CODE: ${{ inputs.version_code }}
+      PKG_ID: ${{ inputs.package_id }}
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Pasang HTML dan foto
+        run: |
+          set -e
+          test -f "jobs/$JOB_ID/index.html"
+          mkdir -p apk_template/app/src/main/assets
+          cp "jobs/$JOB_ID/index.html" apk_template/app/src/main/assets/index.html
+          if [ -f "jobs/$JOB_ID/icon.png" ]; then
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              mkdir -p "apk_template/app/src/main/res/mipmap-$d"
+              cp "jobs/$JOB_ID/icon.png" "apk_template/app/src/main/res/mipmap-$d/ic_launcher.png"
+            done
+          fi
+
+      - name: Susun dan tanda tangani APK
+        working-directory: apk_template
+        run: gradle --no-daemon assembleRelease -PappName="$APP_NAME" -PverName="$VER_NAME" -PverCode="$VER_CODE" -PappId="$PKG_ID"
+
+      - name: Unggah hasil APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cp apk_template/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+          gh release create "job-$JOB_ID" "$RUNNER_TEMP/app.apk" --title "job-$JOB_ID" --notes "build" --target "${{ github.sha }}"
+
+      - name: Bersihkan file job
+        if: always()
+        run: |
+          git config user.name "xbadak-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm -r -q --ignore-unmatch "jobs/$JOB_ID" || true
+          git commit -q -m "bersih $JOB_ID" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q && break; sleep 4; done || true
