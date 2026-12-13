@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHATSAPP BUG SIMULATOR // Cyber Security Sandbox</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            black: '#05070a',
+                            dark: '#0a0e14',
+                            panel: '#0f1620',
+                            border: '#1c2a3a',
+                            neon: '#00ff88',
+                            neonDim: 'rgba(0, 255, 136, 0.15)',
+                            danger: '#ff3b5c',
+                            warn: '#ffb800'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                        'scanline': 'scanline 6s linear infinite',
+                    },
+                    keyframes: {
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cyber Styling & Scrollbar */
+        body {
+            background-color: #05070a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Cyber Grid Background */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 255, 136, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 255, 136, 0.04) 1px, transparent 1px);
+        }
+
+        /* Glassmorphism Cyber Card */
+        .cyber-card {
+            background: rgba(15, 22, 32, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 136, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cyber-card:hover {
+            border-color: rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.12);
+        }
+
+        /* Neon Text & Box Glows */
+        .neon-text {
+            text-shadow: 0 0 12px rgba(0, 255, 136, 0.6);
+        }
+
+        .neon-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #05070a;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .neon-btn:hover:not(:disabled) {
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.65);
+            transform: translateY(-1px);
+        }
+
+        .neon-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Custom Terminal Scrollbar */
+        .terminal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terminal-scroll::-webkit-scrollbar-track {
+            background: #070a0f;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #1c2a3a;
+            border-radius: 3px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb:hover {
+            background: #00ff88;
+        }
+
+        /* Radar Sweep Animation */
+        .radar-sweep {
+            background: conic-gradient(from 0deg, transparent 70%, rgba(0, 255, 136, 0.45) 100%);
+        }
+
+        /* Toast Notification Animation */
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col font-sans selection:bg-cyber-neon selection:text-cyber-black">
+
+    <!-- Subtle Ambient Scanline Overlay -->
+    <div class="pointer-events-none fixed inset-0 z-50 overflow-hidden opacity-20">
+        <div class="w-full h-24 bg-gradient-to-b from-transparent via-cyber-neon/20 to-transparent animate-scanline"></div>
+    </div>
+
+    <!-- Interactive Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="sticky top-0 z-40 bg-cyber-black/85 backdrop-blur-md border-b border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                
+                <!-- Brand Logo & Title -->
+                <a href="#home" onclick="playClickSound()" class="flex items-center gap-3 group">
+                    <div class="relative w-10 h-10 rounded-xl bg-cyber-panel border border-cyber-neon/40 flex items-center justify-center group-hover:border-cyber-neon transition-colors">
+                        <i class="fa-solid fa-bug text-cyber-neon text-lg group-hover:scale-110 transition-transform"></i>
+                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyber-neon animate-ping"></span>
+                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyber-neon"></span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-sm sm:text-lg tracking-wider text-white">
+                                WHATSAPP <span class="text-cyber-neon neon-text">BUG SIMULATOR</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-cyber-neon/80 bg-cyber-neonDim px-1.5 py-0.5 rounded border border-cyber-neon/30">
+                                SANDBOX UI v4.2
+                            </span>
+                            <span class="hidden md:inline-block text-[10px] font-mono text-gray-400">
+                                // SAFE VISUAL SIMULATION
+                            </span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Menu -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="#home" onclick="playClickSound()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-cyber-neon hover:bg-cyber-neonDim transition-all">
+                        Home
+                    </a>
+                    <a href="#simulator" onclick="playClickSound()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-cyber-neon hover:bg-cyber-neonDim transition-all">
+                        Simulator
+                    </a>
+                    <a href="#about" onclick="playClickSound()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-cyber-neon hover:bg-cyber-neonDim transition-all">
+                        About
+                    </a>
+                    <a href="#contact" onclick="playClickSound()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-cyber-neon hover:bg-cyber-neonDim transition-all">
+                        Contact
+                    </a>
+                </nav>
+
+                <!-- Right Controls: Audio Toggle & Mobile Menu Button -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Sound Effect Toggle Button -->
+                    <button id="sound-toggle-btn" onclick="toggleAudio()" title="Aktifkan/Nonaktifkan Efek Suara Cyber"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl bg-cyber-panel border border-cyber-border hover:border-cyber-neon/60 text-xs font-mono transition-all">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-cyber-neon"></i>
+                        <span id="sound-label" class="hidden sm:inline text-gray-200">SFX: ON</span>
+                    </button>
+
+                    <!-- Mobile Hamburger Button -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-cyber-panel border border-cyber-border text-gray-300 hover:text-cyber-neon">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cyber-dark border-b border-cyber-border px-4 pt-2 pb-4 space-y-1">
+            <a href="#home" onclick="toggleMobileMenu(); playClickSound()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-cyber-neonDim hover:text-cyber-neon">Home</a>
+            <a href="#simulator" onclick="toggleMobileMenu(); playClickSound()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-cyber-neonDim hover:text-cyber-neon">Simulator</a>
+            <a href="#about" onclick="toggleMobileMenu(); playClickSound()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-cyber-neonDim hover:text-cyber-neon">About</a>
+            <a href="#contact" onclick="toggleMobileMenu(); playClickSound()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-cyber-neonDim hover:text-cyber-neon">Contact</a>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-grow">
+
+        <!-- ========== 1. HOME / HERO & FEATURE CARDS ========== -->
+        <section id="home" class="relative pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-cyber-border/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Hero Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyber-neonDim border border-cyber-neon/40 text-cyber-neon text-xs font-mono">
+                            <span class="w-2 h-2 rounded-full bg-cyber-neon animate-pulse"></span>
+                            <span>100% ISOLATED VIRTUAL SANDBOX // NO REAL API</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
+                            Next-Gen <span class="text-cyber-neon neon-text">Payload Stress</span> & Bug Telemetry Simulator
+                        </h1>
+
+                        <p class="text-gray-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+                            Platform simulasi visual keamanan siber untuk menguji ketahanan parsing karakter, latensi paket virtual, dan diagnostik protokol pesan dalam lingkungan terisolasi yang sepenuhnya aman.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="#simulator" onclick="playClickSound()" class="neon-btn px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2.5">
+                                <i class="fa-solid fa-terminal"></i>
+                                <span>LAUNCH SIMULATOR</span>
+                            </a>
+                            <a href="#about" onclick="playClickSound()" class="px-6 py-3.5 rounded-xl bg-cyber-panel border border-cyber-border hover:border-cyber-neon/60 text-white font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-cyber-neon"></i>
+                                <span>Keamanan & Edukasi</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Telemetry Status Widget -->
+                    <div class="lg:col-span-5">
+                        <div class="cyber-card rounded-2xl p-6 relative overflow-hidden">
+                            <div class="flex items-center justify-between border-b border-cyber-border pb-4 mb-5">
+                                <div class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-satellite-dish text-cyber-neon"></i>
+                                    <span class="font-mono text-xs uppercase tracking-wider text-gray-300">SYSTEM TELEMETRY</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-cyber-neonDim text-cyber-neon border border-cyber-neon/30">
+                                    ONLINE • SANDBOX
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-5 font-mono">
+                                <div class="bg-cyber-black/70 p-3.5 rounded-xl border border-cyber-border">
+                                    <div class="text-xs text-gray-400 mb-1">VIRTUAL NODES</div>
+                                    <div class="text-xl font-bold text-white">12 <span class="text-xs text-cyber-neon">ACTIVE</span></div>
+                                </div>
+                                <div class="bg-cyber-black/70 p-3.5 rounded-xl border border-cyber-border">
+                                    <div class="text-xs text-gray-400 mb-1">EXTERNAL API</div>
+                                    <div class="text-xl font-bold text-cyber-neon">DISABLED</div>
+                                </div>
+                                <div class="bg-cyber-black/70 p-3.5 rounded-xl border border-cyber-border">
+                                    <div class="text-xs text-gray-400 mb-1">ENCRYPTION</div>
+                                    <div class="text-sm font-bold text-white">AES-256-SIM</div>
+                                </div>
+                                <div class="bg-cyber-black/70 p-3.5 rounded-xl border border-cyber-border">
+                                    <div class="text-xs text-gray-400 mb-1">RISK LEVEL</div>
+                                    <div class="text-sm font-bold text-cyber-neon">0.00% (SAFE)</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyber-black/90 rounded-xl p-3.5 border border-cyber-border font-mono text-xs text-gray-400 space-y-1.5">
+                                <div class="flex justify-between">
+                                    <span>[SYS] Virtual Engine:</span>
+                                    <span class="text-cyber-neon">READY</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>[NET] Outbound Socket:</span>
+                                    <span class="text-yellow-400">BLOCKED (LOCAL ONLY)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>[SEC] Compliance Mode:</span>
+                                    <span class="text-white">STRICT EDUCATIONAL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Cards (Kartu Fitur Modern) -->
+                <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Feature 1 -->
+                    <div class="cyber-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-cyber-neonDim border border-cyber-neon/30 flex items-center justify-center text-cyber-neon mb-4">
+                                <i class="fa-solid fa-microchip text-lg"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-base mb-2">Payload Stress Sandbox</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Simulasi pengujian karakter Unicode kompleks dan beban render UI secara virtual tanpa mengirim paket nyata.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cyber-border/60 flex items-center justify-between text-xs font-mono text-cyber-neon">
+                            <span>MODULE // 01</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="cyber-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-cyber-neonDim border border-cyber-neon/30 flex items-center justify-center text-cyber-neon mb-4">
+                                <i class="fa-solid fa-terminal text-lg"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-base mb-2">Real-Time Terminal Log</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Konsol diagnostik interaktif dengan stempel waktu presisi dan pelacakan tahapan proses simulasi.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cyber-border/60 flex items-center justify-between text-xs font-mono text-cyber-neon">
+                            <span>MODULE // 02</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="cyber-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-cyber-neonDim border border-cyber-neon/30 flex items-center justify-center text-cyber-neon mb-4">
+                                <i class="fa-solid fa-shield-virus text-lg"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-base mb-2">Zero-API Safe Architecture</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Tidak terhubung ke server WhatsApp manapun. 100% aman dari penyalahgunaan dan tidak merusak akun siapapun.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cyber-border/60 flex items-center justify-between text-xs font-mono text-cyber-neon">
+                            <span>MODULE // 03</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="cyber-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-11 h-11 rounded-xl bg-cyber-neonDim border border-cyber-neon/30 flex items-center justify-center text-cyber-neon mb-4">
+                                <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-base mb-2">Audit & Riwayat Sesi</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Menyimpan log riwayat simulasi lokal lengkap dengan status keberhasilan, vektor uji, dan efek suara interaktif.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cyber-border/60 flex items-center justify-between text-xs font-mono text-cyber-neon">
+                            <span>MODULE // 04</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 2. SIMULATOR DASHBOARD SECTION ========== -->
+        <section id="simulator" class="py-14 sm:py-20 border-b border-cyber-border/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Section Title -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <span class="font-mono text-xs text-cyber-neon uppercase tracking-widest">// INTERACTIVE CONTROL PANEL</span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
+                            Bug Simulation <span class="text-cyber-neon">Command Center</span>
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-mono text-gray-400 bg-cyber-panel px-3.5 py-2 rounded-xl border border-cyber-border">
+                        <i class="fa-solid fa-lock text-cyber-neon"></i>
+                        <span>Mode: Local Browser Execution</span>
+                    </div>
+                </div>
+
+                <!-- Main Simulator Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- LEFT COLUMN: Control Panel & Simulation Result (5 Cols) -->
+                    <div class="lg:col-span-5 space-y-6">
+                        
+                        <!-- Input Configuration Card -->
+                        <div class="cyber-card rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-5">
+                                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-cyber-neon"></i>
+                                    <span>Konfigurasi Target Simulasi</span>
+                                </h3>
+                                <span class="text-xs font-mono text-gray-400">#CFG-01</span>
+                            </div>
+
+                            <form id="sim-form" onsubmit="event.preventDefault(); startSimulation();" class="space-y-4">
+                                <!-- Phone Number Input -->
+                                <div>
+                                    <label for="target-number" class="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                                        Nomor WhatsApp Simulasi
+                                    </label>
+                                    <div class="relative flex items-center">
+                                        <span class="absolute left-3.5 text-cyber-neon font-mono text-sm">
+                                            <i class="fa-brands fa-whatsapp text-base"></i>
+                                        </span>
+                                        <input type="text" id="target-number" placeholder="+62 812-3456-7890" required
+                                            class="w-full bg-cyber-black border border-cyber-border focus:border-cyber-neon focus:ring-1 focus:ring-cyber-neon rounded-xl pl-10 pr-4 py-3 text-white font-mono text-sm placeholder-gray-600 outline-none transition-all">
+                                    </div>
+                                    <p class="text-[11px] text-gray-500 mt-1.5 font-mono">
+                                        *Masukkan nomor acak/dummy untuk simulasi visual. Tidak ada pesan yang dikirim.
+                                    </p>
+                                </div>
+
+                                <!-- Simulation Vector Selector -->
+                                <div>
+                                    <label for="sim-vector" class="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                                        Vektor Pengujian Virtual
+                                    </label>
+                                    <select id="sim-vector" onchange="playClickSound()"
+                                        class="w-full bg-cyber-black border border-cyber-border focus:border-cyber-neon rounded-xl px-4 py-3 text-white font-mono text-sm outline-none transition-all">
+                                        <option value="UNICODE_OVERFLOW">01 // Unicode Rendering Stress Test</option>
+                                        <option value="VCARD_PARSER">02 // Virtual vCard Buffer Check</option>
+                                        <option value="LATENCY_FLOOD">03 // Packet Latency & Ping Audit</option>
+                                        <option value="PROTOCOL_HANDSHAKE">04 // E2E Handshake Integrity Sim</option>
+                                    </select>
+                                </div>
+
+                                <!-- Intensity Slider -->
+                                <div>
+                                    <div class="flex justify-between text-xs font-mono mb-1.5">
+                                        <span class="text-gray-300 uppercase">Virtual Thread Load</span>
+                                        <span id="intensity-val" class="text-cyber-neon font-bold">64 THREADS</span>
+                                    </div>
+                                    <input type="range" id="sim-intensity" min="16" max="256" step="16" value="64"
+                                        oninput="document.getElementById('intensity-val').textContent = this.value + ' THREADS'"
+                                        class="w-full accent-[#00ff88] bg-cyber-black h-2 rounded-lg cursor-pointer">
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                                    <button type="submit" id="start-btn" class="neon-btn flex-1 py-3.5 px-5 rounded-xl font-bold text-sm tracking-wide flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-play"></i>
+                                        <span>START SIMULATION</span>
+                                    </button>
+                                    <button type="button" id="reset-btn" onclick="resetSimulator()"
+                                        class="py-3.5 px-5 rounded-xl bg-cyber-black border border-cyber-border hover:border-red-500/70 hover:text-red-400 text-gray-300 font-mono text-sm font-semibold transition-all flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                        <span>RESET</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Loading Radar & Simulation Result Card -->
+                        <div class="cyber-card rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-pie text-cyber-neon"></i>
+                                    <span>Status & Hasil Simulasi</span>
+                                </h3>
+                                <span id="status-pill" class="px-2.5 py-1 rounded-full text-xs font-mono bg-gray-800 text-gray-400 border border-gray-700">
+                                    IDLE
+                                </span>
+                            </div>
+
+                            <!-- Radar / Progress Loader (Active during simulation) -->
+                            <div id="loading-panel" class="py-4">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="relative w-14 h-14 rounded-full border-2 border-cyber-neon/40 flex items-center justify-center overflow-hidden bg-cyber-black shrink-0">
+                                        <div id="radar-spinner" class="hidden absolute inset-0 radar-sweep animate-spin"></div>
+                                        <i id="radar-icon" class="fa-solid fa-crosshairs text-cyber-neon text-lg relative z-10"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between text-xs font-mono mb-1.5">
+                                            <span id="progress-label" class="text-gray-300">Menunggu perintah simulasi...</span>
+                                            <span id="progress-percent" class="text-cyber-neon font-bold">0%</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-cyber-black rounded-full overflow-hidden border border-cyber-border">
+                                            <div id="progress-bar" class="h-full bg-cyber-neon transition-all duration-300 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Final Result Output Box -->
+                            <div id="result-box" class="hidden rounded-xl p-4 border transition-all">
+                                <div class="flex items-start gap-3.5">
+                                    <div id="result-icon-wrap" class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg">
+                                        <i id="result-icon" class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <div class="flex items-center justify-between">
+                                            <h4 id="result-title" class="font-bold text-sm sm:text-base font-mono">SIMULATION SUCCESS</h4>
+                                            <span id="result-code" class="text-xs font-mono px-2 py-0.5 rounded bg-black/40">200 OK</span>
+                                        </div>
+                                        <p id="result-desc" class="text-xs sm:text-sm text-gray-300 mt-1 leading-relaxed">
+                                            Simulasi payload selesai tanpa anomali. Target virtual merespons dalam batas toleransi sandbox.
+                                        </p>
+                                        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/10 font-mono text-[11px]">
+                                            <div>
+                                                <span class="text-gray-400 block">LATENCY</span>
+                                                <span id="res-latency" class="text-white font-bold">24 ms</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-400 block">PACKETS</span>
+                                                <span id="res-packets" class="text-white font-bold">1,024 / 1,024</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-400 block">INTEGRITY</span>
+                                                <span id="res-integrity" class="text-cyber-neon font-bold">VERIFIED</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN: Terminal Log & Simulation History (7 Cols) -->
+                    <div class="lg:col-span-7 space-y-6">
+                        
+                        <!-- Live Cyber Terminal Log -->
+                        <div class="cyber-card rounded-2xl overflow-hidden flex flex-col">
+                            <!-- Terminal Window Header -->
+                            <div class="bg-cyber-black px-4 py-3 border-b border-cyber-border flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                                    <span class="ml-2 font-mono text-xs text-gray-400">root@wa-bug-sim:~/sandbox-console</span>
+                                </div>
+                                <button onclick="clearTerminal()" class="text-xs font-mono text-gray-400 hover:text-cyber-neon transition-colors">
+                                    <i class="fa-solid fa-eraser mr-1"></i>Clear Log
+                                </button>
+                            </div>
+
+                            <!-- Terminal Output Body -->
+                            <div id="terminal-output" class="terminal-scroll bg-[#040609] p-4 sm:p-5 h-80 overflow-y-auto font-mono text-xs sm:text-[13px] space-y-2 leading-relaxed">
+                                <div class="text-gray-500">[SYSTEM] Initializing WHATSAPP BUG SIMULATOR Kernel v4.2.0...</div>
+                                <div class="text-cyber-neon">[READY] Virtual Sandbox isolated. No external network bridges active.</div>
+                                <div class="text-gray-400">[INFO] Masukkan nomor simulasi dan klik <span class="text-white font-bold">START SIMULATION</span> untuk memulai diagnostik.</div>
+                            </div>
+                        </div>
+
+                        <!-- Riwayat Simulasi (Simulation History) -->
+                        <div class="cyber-card rounded-2xl p-5 sm:p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-clock-rotate-left text-cyber-neon"></i>
+                                    <h3 class="font-bold text-base text-white">Riwayat Simulasi</h3>
+                                    <span id="history-count" class="px-2 py-0.5 text-xs font-mono rounded-full bg-cyber-neonDim text-cyber-neon border border-cyber-neon/30">
+                                        0
+                                    </span>
+                                </div>
+                                <button onclick="clearHistory()" class="text-xs font-mono text-gray-400 hover:text-red-400 transition-colors">
+                                    <i class="fa-solid fa-trash-can mr-1"></i>Hapus Riwayat
+                                </button>
+                            </div>
+
+                            <div id="history-list" class="space-y-2.5 max-h-60 overflow-y-auto terminal-scroll pr-1">
+                                <!-- Empty State -->
+                                <div id="history-empty" class="text-center py-8 border border-dashed border-cyber-border rounded-xl">
+                                    <i class="fa-solid fa-folder-open text-gray-600 text-2xl mb-2"></i>
+                                    <p class="text-xs font-mono text-gray-500">Belum ada riwayat simulasi pada sesi ini.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 3. ABOUT SECTION ========== -->
+        <section id="about" class="py-14 sm:py-20 border-b border-cyber-border/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="cyber-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-8 space-y-4">
+                            <span class="font-mono text-xs text-cyber-neon uppercase tracking-widest">// ABOUT THIS PROJECT</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                                Simulasi Keamanan Siber Berbasis Edukasi & Visual UI
+                            </h2>
+                            <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                                <strong>WHATSAPP BUG SIMULATOR</strong> dirancang sebagai dashboard demonstrasi antarmuka (UI/UX) dan simulasi diagnostik untuk memahami bagaimana sistem keamanan memantau anomali karakter, pengujian beban (*stress testing*), dan analisis log secara real-time.
+                            </p>
+                            <div class="p-4 rounded-xl bg-cyber-black/80 border border-cyber-neon/30 flex items-start gap-3.5">
+                                <i class="fa-solid fa-circle-info text-cyber-neon text-xl mt-0.5"></i>
+                                <div class="text-xs sm:text-sm text-gray-300">
+                                    <strong class="text-cyber-neon block mb-1">Pernyataan Kepatuhan & Keamanan:</strong>
+                                    Aplikasi ini murni berjalan di sisi klien (HTML, CSS, JavaScript) tanpa koneksi ke API WhatsApp resmi maupun tidak resmi. Tidak ada pesan, spam, atau eksploitasi nyata yang dikirimkan ke nomor manapun.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 space-y-3 font-mono text-xs">
+                            <div class="p-4 rounded-xl bg-cyber-black border border-cyber-border">
+                                <div class="text-gray-400">ARCHITECTURE</div>
+                                <div class="text-white font-bold text-sm mt-0.5">Client-Side Virtual Sandbox</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-cyber-black border border-cyber-border">
+                                <div class="text-gray-400">AUDIO ENGINE</div>
+                                <div class="text-cyber-neon font-bold text-sm mt-0.5">Web Audio API Synthesizer</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-cyber-black border border-cyber-border">
+                                <div class="text-gray-400">PRIVACY</div>
+                                <div class="text-white font-bold text-sm mt-0.5">Zero Data Collection</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 4. CONTACT SECTION ========== -->
+        <section id="contact" class="py-14 sm:py-20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <span class="font-mono text-xs text-cyber-neon uppercase tracking-widest">// SECURE TRANSMISSION</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Hubungi Tim Pengembang</h2>
+                    <p class="text-gray-400 text-sm mt-2">Punya masukan fitur UI atau laporan bug tampilan? Kirim pesan melalui formulir terenkripsi di bawah ini.</p>
+                </div>
+
+                <div class="cyber-card rounded-2xl p-6 sm:p-8">
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-gray-300 uppercase mb-2">Nama / Alias</label>
+                                <input type="text" id="contact-name" required placeholder="CyberAnalyst_01"
+                                    class="w-full bg-cyber-black border border-cyber-border focus:border-cyber-neon rounded-xl px-4 py-3 text-sm text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-gray-300 uppercase mb-2">Email</label>
+                                <input type="email" id="contact-email" required placeholder="analyst@cyberlab.local"
+                                    class="w-full bg-cyber-black border border-cyber-border focus:border-cyber-neon rounded-xl px-4 py-3 text-sm text-white font-mono outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-gray-300 uppercase mb-2">Pesan / Masukan</label>
+                            <textarea id="contact-message" rows="4" required placeholder="Tuliskan pesan atau saran pengembangan dashboard..."
+                                class="w-full bg-cyber-black border border-cyber-border focus:border-cyber-neon rounded-xl px-4 py-3 text-sm text-white font-mono outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="neon-btn w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>KIRIM PESAN</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-cyber-black border-t border-cyber-border py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-cyber-neon"></i>
+                <span class="text-gray-300 font-semibold">WHATSAPP BUG SIMULATOR</span>
+                <span>&copy; 2026</span>
+            </div>
+            <div class="text-center sm:text-right">
+                Dibuat untuk simulasi UI keamanan siber & edukasi. Tidak berafiliasi dengan WhatsApp Inc.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // ==========================================
+        // 1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL FILES)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.08, volume = 0.08) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignore audio block if user hasn't interacted yet
+            }
+        }
+
+        function playClickSound() {
+            playTone(720, 'sine', 0.05, 0.06);
+        }
+
+        function playTickSound() {
+            playTone(1100 + Math.random() * 300, 'triangle', 0.03, 0.03);
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            playTone(523.25, 'sine', 0.12, 0.09); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.12, 0.09), 90); // E5
+            setTimeout(() => playTone(783.99, 'sine', 0.22, 0.1), 180); // G5
+        }
+
+        function playFailSound() {
+            if (!soundEnabled) return;
+            playTone(300, 'sawtooth', 0.16, 0.08);
+            setTimeout(() => playTone(210, 'sawtooth', 0.25, 0.08), 140);
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyber-neon';
+                label.textContent = 'SFX: ON';
+                playClickSound();
+                showToast('Efek suara cyber diaktifkan', 'info');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-gray-500';
+                label.textContent = 'SFX: OFF';
+                showToast('Efek suara dinonaktifkan', 'info');
+            }
+        }
+
+        // ==========================================
+        // 2. MOBILE NAVIGATION & TOAST NOTIFICATIONS
+        // ==========================================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let borderClass = 'border-cyber-neon/50';
+            let iconHtml = '<i class="fa-solid fa-circle-info text-cyber-neon"></i>';
+            
+            if (type === 'success') {
+                borderClass = 'border-cyber-neon';
+                iconHtml = '<i class="fa-solid fa-circle-check text-cyber-neon"></i>';
+            } else if (type === 'error') {
+                borderClass = 'border-red-500';
+                iconHtml = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i>';
+            }
+
+            toast.className = `toast-enter pointer-events-auto bg-cyber-panel/95 backdrop-blur-md border ${borderClass} rounded-xl px-4 py-3 shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-mono text-white`;
+            toast.innerHTML = `
+                <div class="text-base">${iconHtml}</div>
+                <div class="flex-grow">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // ==========================================
+        // 3. SIMULATOR ENGINE & TERMINAL LOGGING
+        // ==========================================
+        let isSimulating = false;
+        let simTimer = null;
+        let simulationHistory = [];
+
+        function getTimestamp() {
+            const now = new Date();
+            return now.toTimeString().split(' ')[0];
+        }
+
+        function appendTerminalLog(tag, message, colorClass = 'text-gray-300') {
+            const terminal = document.getElementById('terminal-output');
+            const line = document.createElement('div');
+            line.className = 'flex items-start gap-2';
+            line.innerHTML = `
+                <span class="text-gray-600 shrink-0">[${getTimestamp()}]</span>
+                <span class="${colorClass} font-bold shrink-0">[${tag}]</span>
+                <span class="text-gray-200 break-all">${message}</span>
+            `;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearTerminal() {
+            playClickSound();
+            const terminal = document.getElementById('terminal-output');
+            terminal.innerHTML = `<div class="text-gray-500">[${getTimestamp()}] Terminal log dibersihkan. Siap menerima perintah baru.</div>`;
+        }
+
+        function maskPhoneNumber(num) {
+            const cleaned = num.trim();
+            if (cleaned.length <= 6) return cleaned;
+            return cleaned.slice(0, 5) + '****' + cleaned.slice(-3);
+        }
+
+        function startSimulation() {
+            if (isSimulating) return;
+
+            const rawNumber = document.getElementById('target-number').value.trim();
+            const vectorSelect = document.getElementById('sim-vector');
+            const vectorCode = vectorSelect.value;
+            const vectorName = vectorSelect.options[vectorSelect.selectedIndex].text;
+            const threads = document.getElementById('sim-intensity').value;
+
+            // Validate phone number input
+            const digitsOnly = rawNumber.replace(/\D/g, '');
+            if (digitsOnly.length < 8) {
+                playFailSound();
+                showToast('Masukkan minimal 8 digit nomor untuk simulasi!', 'error');
+                document.getElementById('target-number').focus();
+                return;
+            }
+
+            isSimulating = true;
+            playClickSound();
+            showToast(`Memulai simulasi pada ${maskPhoneNumber(rawNumber)}`, 'info');
+
+            // Update UI Controls
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>SIMULATING...</span>`;
+
+            const statusPill = document.getElementById('status-pill');
+            statusPill.textContent = 'RUNNING';
+            statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-mono bg-cyber-neonDim text-cyber-neon border border-cyber-neon/40 animate-pulse';
+
+            document.getElementById('radar-spinner').classList.remove('hidden');
+            document.getElementById('result-box').classList.add('hidden');
+
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+            const progressLabel = document.getElementById('progress-label');
+
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+
+            // Clear & Initialize Terminal for Run
+            appendTerminalLog('INIT', `Memulai sesi simulasi virtual untuk target: ${maskPhoneNumber(rawNumber)}`, 'text-cyber-neon');
+            appendTerminalLog('CONFIG', `Vektor: ${vectorName} | Load: ${threads} Virtual Threads`, 'text-blue-400');
+
+            // Simulation Steps
+            const steps = [
+                { pct: 15, label: 'Menginisialisasi sandbox terisolasi...', tag: 'SANDBOX', msg: 'Membuat kontainer memori lokal (0 outbound sockets)...', color: 'text-cyan-400' },
+                { pct: 32, label: 'Memvalidasi format ID target...', tag: 'PARSE', msg: `Format nomor terverifikasi (${digitsOnly.length} digit). Menyiapkan dummy payload...`, color: 'text-gray-300' },
+                { pct: 54, label: 'Menjalankan stress-test karakter...', tag: 'EXEC', msg: `Menyuntikkan ${threads} thread simulasi ke parser virtual...`, color: 'text-yellow-400' },
+                { pct: 76, label: 'Menganalisis stabilitas buffer...', tag: 'AUDIT', msg: 'Memeriksa konsumsi memori & integritas rendering UI...', color: 'text-purple-400' },
+                { pct: 92, label: 'Menyusun laporan telemetri...', tag: 'VERIFY', msg: 'Menghitung latensi respons dan rasio keberhasilan paket...', color: 'text-cyber-neon' }
+            ];
+
+            let currentStep = 0;
+
+            simTimer = setInterval(() => {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    progressBar.style.width = step.pct + '%';
+                    progressPercent.textContent = step.pct + '%';
+                    progressLabel.textContent = step.label;
+                    appendTerminalLog(step.tag, step.msg, step.color);
+                    playTickSound();
+                    currentStep++;
+                } else {
+                    clearInterval(simTimer);
+                    finishSimulation(rawNumber, vectorCode, threads);
+                }
+            }, 650);
+        }
+
+        function finishSimulation(rawNumber, vectorCode, threads) {
+            isSimulating = false;
+
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+            const progressLabel = document.getElementById('progress-label');
+
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+            progressLabel.textContent = 'Simulasi selesai.';
+
+            document.getElementById('radar-spinner').classList.add('hidden');
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = false;
+            startBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>START SIMULATION</span>`;
+
+            // Determine simulated outcome (80% Success, 20% Blocked/Failed by Virtual Firewall for realism)
+            const isSuccess = Math.random() > 0.22;
+            const latency = Math.floor(14 + Math.random() * 48);
+            const packetCount = parseInt(threads) * 16;
+
+            const statusPill = document.getElementById('status-pill');
+            const resultBox = document.getElementById('result-box');
+            const resultIconWrap = document.getElementById('result-icon-wrap');
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultCode = document.getElementById('result-code');
+            const resultDesc = document.getElementById('result-desc');
+
+            resultBox.classList.remove('hidden');
+            document.getElementById('res-latency').textContent = `${latency} ms`;
+            document.getElementById('res-packets').textContent = `${packetCount} / ${packetCount}`;
+
+            if (isSuccess) {
+                playSuccessSound();
+                statusPill.textContent = 'COMPLETED';
+                statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-mono bg-cyber-neonDim text-cyber-neon border border-cyber-neon/40';
+
+                resultBox.className = 'rounded-xl p-4 border border-cyber-neon/50 bg-cyber-neonDim/40 transition-all';
+                resultIconWrap.className = 'w-10 h-10 rounded-lg bg-cyber-neon text-cyber-black flex items-center justify-center shrink-0 text-lg';
+                resultIcon.className = 'fa-solid fa-circle-check';
+                resultTitle.textContent = 'SIMULATION SUCCESS';
+                resultTitle.className = 'font-bold text-sm sm:text-base font-mono text-cyber-neon';
+                resultCode.textContent = 'STATUS: PASSED';
+                resultCode.className = 'text-xs font-mono px-2 py-0.5 rounded bg-cyber-neon/20 text-cyber-neon';
+                resultDesc.textContent = `Simulasi vektor ${vectorCode} berhasil dieksekusi di sandbox. Parser virtual menangani seluruh payload tanpa crash.`;
+                document.getElementById('res-integrity').textContent = '100% SAFE';
+                document.getElementById('res-integrity').className = 'text-cyber-neon font-bold';
+
+                appendTerminalLog('SUCCESS', `Simulasi selesai dengan status PASSED (Latency: ${latency}ms).`, 'text-cyber-neon');
+                showToast('Simulasi selesai: BERHASIL (Passed)', 'success');
+            } else {
+                playFailSound();
+                statusPill.textContent = 'BLOCKED';
+                statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-mono bg-red-500/20 text-red-400 border border-red-500/40';
+
+                resultBox.className = 'rounded-xl p-4 border border-red-500/50 bg-red-500/10 transition-all';
+                resultIconWrap.className = 'w-10 h-10 rounded-lg bg-red-500 text-white flex items-center justify-center shrink-0 text-lg';
+                resultIcon.className = 'fa-solid fa-shield-halved';
+                resultTitle.textContent = 'SIMULATION FAILED / BLOCKED';
+                resultTitle.className = 'font-bold text-sm sm:text-base font-mono text-red-400';
+                resultCode.textContent = 'ERR: FIREWALL_DROP';
+                resultCode.className = 'text-xs font-mono px-2 py-0.5 rounded bg-red-500/20 text-red-300';
+                resultDesc.textContent = `Simulasi dihentikan oleh Virtual Rate-Limiter Sandbox. Payload ${vectorCode} terdeteksi melebihi ambang batas keamanan.`;
+                document.getElementById('res-integrity').textContent = 'MITIGATED';
+                document.getElementById('res-integrity').className = 'text-red-400 font-bold';
+
+                appendTerminalLog('FAILED', `Simulasi ditolak oleh Virtual Firewall (Code: ERR_SANDBOX_MITIGATED).`, 'text-red-400');
+                showToast('Simulasi selesai: GAGAL / Diblokir Firewall Virtual', 'error');
+            }
+
+            // Save to History
+            addHistoryRecord({
+                time: getTimestamp(),
+                number: maskPhoneNumber(rawNumber),
+                vector: vectorCode,
+                success: isSuccess,
+                latency: latency
+            });
+        }
+
+        function resetSimulator() {
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+            }
+            isSimulating = false;
+            playClickSound();
+
+            document.getElementById('target-number').value = '';
+            document.getElementById('sim-intensity').value = 64;
+            document.getElementById('intensity-val').textContent = '64 THREADS';
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = false;
+            startBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>START SIMULATION</span>`;
+
+            const statusPill = document.getElementById('status-pill');
+            statusPill.textContent = 'IDLE';
+            statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-mono bg-gray-800 text-gray-400 border border-gray-700';
+
+            document.getElementById('radar-spinner').classList.add('hidden');
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('progress-percent').textContent = '0%';
+            document.getElementById('progress-label').textContent = 'Menunggu perintah simulasi...';
+            document.getElementById('result-box').classList.add('hidden');
+
+            appendTerminalLog('RESET', 'Parameter simulator telah di-reset ke pengaturan awal.', 'text-yellow-400');
+            showToast('Simulator berhasil di-reset', 'info');
+        }
+
+        // ==========================================
+        // 4. SIMULATION HISTORY MANAGEMENT
+        // ==========================================
+        function addHistoryRecord(record) {
+            simulationHistory.unshift(record);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const countEl = document.getElementById('history-count');
+            countEl.textContent = simulationHistory.length;
+
+            if (simulationHistory.length === 0) {
+                listEl.innerHTML = `
+                    <div id="history-empty" class="text-center py-8 border border-dashed border-cyber-border rounded-xl">
+                        <i class="fa-solid fa-folder-open text-gray-600 text-2xl mb-2"></i>
+                        <p class="text-xs font-mono text-gray-500">Belum ada riwayat simulasi pada sesi ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = simulationHistory.map(item => `
+                <div class="bg-cyber-black/80 border border-cyber-border hover:border-cyber-neon/40 rounded-xl p-3 flex items-center justify-between gap-3 font-mono text-xs transition-all">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${item.success ? 'bg-cyber-neon shadow-[0_0_8px_#00ff88]' : 'bg-red-500'}"></span>
+                        <div class="truncate">
+                            <div class="text-white font-bold truncate">${item.number} <span class="text-gray-500 font-normal">• ${item.vector}</span></div>
+                            <div class="text-[11px] text-gray-400">Waktu: ${item.time} • Latency: ${item.latency}ms</div>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded text-[11px] font-bold shrink-0 ${
+                        item.success 
+                        ? 'bg-cyber-neonDim text-cyber-neon border border-cyber-neon/30' 
+                        : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                    }">
+                        ${item.success ? 'BERHASIL' : 'GAGAL'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            playClickSound();
+            if (simulationHistory.length === 0) {
+                showToast('Riwayat sudah kosong', 'info');
+                return;
+            }
+            simulationHistory = [];
+            renderHistory();
+            showToast('Riwayat simulasi telah dihapus', 'info');
+        }
+
+        // ==========================================
+        // 5. CONTACT FORM HANDLER
+        // ==========================================
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            playSuccessSound();
+            const name = document.getElementById('contact-name').value.trim();
+            showToast(`Terima kasih ${name}! Pesan simulasi Anda telah diterima.`, 'success');
+            document.getElementById('contact-form').reset();
+        }
+    </script>
+</body>
+</html>
