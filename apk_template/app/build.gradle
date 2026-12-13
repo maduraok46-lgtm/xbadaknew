@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+// Nilai dikirim server lewat -PappName= -PverName= -PverCode= -PappId=
+def prop = { String k, String d -> project.hasProperty(k) ? project.property(k).toString() : d }
+
+// Kunci tanda tangan: pakai app/xbadak.keystore kalau ada (SIMPAN, supaya update APK bisa menimpa versi lama).
+// Kalau belum ada, dibuat otomatis (butuh JDK keytool).
+def ks = file('xbadak.keystore')
+if (!ks.exists()) {
+    project.exec {
+        commandLine 'keytool', '-genkeypair', '-keystore', ks.absolutePath, '-alias', 'xbadak', '-keyalg', 'RSA', '-keysize', '2048',
+                '-validity', '36500', '-storepass', 'xbadak123', '-keypass', 'xbadak123', '-dname', 'CN=X BADAK, O=X BADAK, C=ID'
+    }
+}
+
+android {
+    namespace 'com.xbadak.gen'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId prop('appId', 'com.xbadak.gen.app')
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(prop('verCode', '1'))
+        versionName prop('verName', '1.0')
+        resValue 'string', 'app_name', prop('appName', 'HTML App')
+    }
+
+    signingConfigs {
+        release {
+            storeFile ks
+            storePassword 'xbadak123'
+            keyAlias 'xbadak'
+            keyPassword 'xbadak123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
