@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bondes Project</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Patrick+Hand&family=Roboto+Mono:wght@400;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(rgba(120,80,40,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(120,80,40,.08) 1px, transparent 1px), #fff8e8;
+  background-size: 43px 43px;
+  color: #651b18;
+  font-family: 'Patrick Hand', cursive;
+  padding-bottom: 90px;
+  overflow-x: hidden;
+}
+
+/* INTRO SPLASH SCREEN DENGAN TOMBOL SKIP */
+.intro {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  background: #000;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+.intro.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.intro-text {
+  font-size: clamp(25px, 7vw, 65px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  text-align: center;
+  text-shadow: 0 0 15px white;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: wordIn .8s forwards;
+}
+.word:nth-child(1) { animation-delay: .3s; }
+.word:nth-child(2) { animation-delay: 1s; }
+.word:nth-child(3) { animation-delay: 1.7s; }
+.word:nth-child(4) { animation-delay: 2.4s; }
+
+@keyframes wordIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.skip-btn {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  z-index: 10002;
+  transition: 0.2s;
+  box-shadow: none !important;
+  margin-top: 0 !important;
+  width: auto !important;
+}
+.skip-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* PETIR & KILATAN */
+.lightning {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+.lightning.flash {
+  animation: flash .25s;
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  15% { opacity: .9; }
+  25% { opacity: 0; }
+  45% { opacity: .65; }
+  100% { opacity: 0; }
+}
+
+.bolt {
+  position: fixed;
+  width: 5px;
+  height: 180px;
+  background: white;
+  box-shadow: 0 0 8px white, 0 0 20px white, 0 0 40px #aaa;
+  clip-path: polygon(45% 0, 75% 0, 58% 28%, 82% 28%, 42% 58%, 58% 58%, 20% 100%, 38% 62%, 25% 62%, 45% 32%, 30% 32%);
+  opacity: 0;
+  z-index: 10001;
+  pointer-events: none;
+}
+.bolt.show {
+  animation: strike .35s ease-out;
+}
+@keyframes strike {
+  0% { opacity: 0; transform: scaleY(.2); }
+  15% { opacity: 1; }
+  30% { opacity: .2; }
+  45% { opacity: 1; }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+
+/* APP UI STYLES */
+.screen { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 25px 18px; }
+.card { width: 100%; max-width: 430px; text-align: center; }
+
+.top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 0 5px; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.icon-btn { width: 45px; height: 45px; background: #fffaf0; border: 2px solid #dfcda7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px #7d402011; color: #651b18; }
+.greeting-text { text-align: left; }
+.greeting-text b { display: block; font-size: 18px; color: #222; font-family: 'Roboto Mono', monospace; }
+.greeting-text span { font-size: 12px; color: #a51616; font-weight: bold; }
+.header-right { display: flex; gap: 8px; }
+
+.loginbox { background: #fffaf0; border: 2px solid #dfcda7; border-radius: 25px; padding: 20px; box-shadow: 0 10px 35px #7d402022; text-align: left; margin-bottom: 15px; }
+.banner { background: linear-gradient(135deg,#112238,#081525); border: 2px solid #dfcda7; border-radius: 22px; padding: 20px; color: white; text-align: center; margin-bottom: 15px; box-shadow: 0 8px 25px #7d402022; }
+.banner h2 { font-family: Cinzel; font-size: 24px; letter-spacing: 1px; color: #ffc107; margin-bottom: 5px; }
+.banner p { font-size: 13px; color: #bbb; }
+
+.profile-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.avatar-box { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #d52a2a; display: flex; align-items: center; justify-content: center; font-size: 30px; background: #ffe6e6; }
+.dev-badge { display: inline-block; padding: 4px 12px; background: #ffe6e6; border: 1px solid #d52a2a; color: #d52a2a; border-radius: 10px; font-size: 12px; font-weight: bold; margin-top: 4px; font-family: 'Roboto Mono', monospace; }
+
+.stat-item { margin: 10px 0; }
+.stat-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 3px; font-family: 'Roboto Mono', monospace; }
+.progress-bar { width: 100%; height: 8px; background: #e5dbca; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: #d52a2a; border-radius: 4px; }
+
+.manage-card { background: #081525; border: 2px solid #2ecc71; border-radius: 18px; padding: 15px; color: white; display: flex; align-items: center; gap: 15px; cursor: pointer; margin-bottom: 15px; box-shadow: 0 6px 20px rgba(46,204,113,0.15); }
+.manage-icon { width: 50px; height: 50px; border: 2px solid #2ecc71; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #2ecc71; }
+.manage-info h3 { font-size: 18px; color: #2ecc71; margin-bottom: 2px; }
+.manage-info p { font-size: 13px; color: #aaa; }
+
+.drawer { position: fixed; top: 0; left: -100%; width: 100%; max-width: 320px; height: 100%; background: #fffaf0; border-right: 3px solid #dfcda7; z-index: 100; transition: 0.3s ease; padding: 25px; box-shadow: 5px 0 25px rgba(0,0,0,0.2); text-align: left; overflow-y: auto; }
+.drawer.open { left: 0; }
+.drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.drawer-menu { display: flex; flex-direction: column; gap: 10px; }
+.drawer-item { padding: 12px 15px; background: #081525; color: white; border-radius: 12px; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.drawer-item.logout { background: #c90000; }
+
+.role-switcher { background: #fffaf0; border: 2px solid #dfcda7; padding: 12px; border-radius: 12px; margin-bottom: 15px; font-size: 13px; font-family: 'Roboto Mono', monospace; color: #651b18; }
+.role-switcher select { width: 100%; background: #081525; color: white; border: 2px solid #cbb98e; padding: 8px; border-radius: 8px; margin-top: 5px; font-size: 14px; }
+
+input, select { width: 100%; padding: 14px 16px; margin: 8px 0; border-radius: 14px; border: 2px solid #cbb98e; background: #081525; color: white; font-size: 16px; outline: none; font-family: 'Roboto Mono', monospace; }
+button { width: 100%; border: 0; border-radius: 16px; padding: 15px; margin-top: 12px; background: linear-gradient(90deg,#c90000,#ff3b40); color: white; font-family: 'Patrick Hand'; font-size: 20px; cursor: pointer; box-shadow: 0 6px 20px #e42c2c44; }
+.hidden { display: none!important; }
+
+.navwrap { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(430px, calc(100% - 20px)); z-index: 20; }
+.nav { height: 76px; background: #081525; border: 3px solid #cbb98e; border-radius: 22px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; align-items: center; box-shadow: 0 8px 25px #7d402066; }
+.nav button { margin: 0; padding: 5px 2px; background: transparent; box-shadow: none; border-radius: 12px; font-size: 14px; color: #e9d9bc; }
+.nav button.active { background: #a51616; color: white; }
+.nav .ico { display: block; font-size: 20px; line-height: 22px; }
+.nav .label { display: block; font-size: 12px; }
+.center-control { position: relative; display: flex; justify-content: center; }
+.center-control button { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid #d52a2a; background: #081525; color: #fff; font-size: 20px; box-shadow: none; margin-top: -24px; }
+.center-control small { position: absolute; top: 34px; color: #fff; font-size: 10px; font-weight: bold; pointer-events: none; }
+.page { display: none; }
+.page.active { display: block; }
+
+.section-box { background: #081525; border: 2px solid #cbb98e; border-radius: 16px; padding: 14px; margin-bottom: 12px; color: #fff; text-align: left; }
+.section-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #e9d9bc; display: flex; justify-content: space-between; align-items: center; font-family: 'Roboto Mono', monospace; }
+.target-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+.payload-list { display: flex; flex-direction: column; gap: 6px; }
+.payload-item { background: #112238; border: 1px solid #cbb98e; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 15px; }
+.payload-item input[type="radio"] { width: 18px; height: 18px; accent-color: #c90000; }
+.sender-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sender-card { background: #112238; border: 2px solid #cbb98e; border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; }
+.sender-card.selected { border-color: #e22c32; background: #1a0f0f; }
+.sender-card b { display: block; font-size: 15px; color: #fff; margin-top: 3px; }
+.sender-card span { font-size: 12px; color: #c9bda8; }
+
+.bug-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.bug-mode-btn { background: #081525; border: 2px solid #cbb98e; border-radius: 12px; padding: 10px; text-align: center; color: #c9bda8; cursor: pointer; font-size: 15px; font-family: 'Roboto Mono', monospace; font-weight: bold; }
+.bug-mode-btn.active { background: #a51616; color: white; border-color: #d52a2a; }
+
+/* CUSTOM NOTIFICATION MODAL (SESUAI GAMBAR REFERENSI) */
+.custom-modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease; z-index: 99999;
+}
+.custom-modal-overlay.active { opacity: 1; pointer-events: auto; }
+.custom-modal-box {
+  background: #081525; border: 2px solid #22d3ee;
+  border-radius: 20px; width: 100%; max-width: 330px;
+  padding: 24px 20px; text-align: left; color: #fff;
+  font-family: 'Roboto Mono', monospace;
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.2);
+}
+.custom-modal-header {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 18px; font-weight: bold; margin-bottom: 12px;
+}
+.custom-modal-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: bold;
+}
+/* Style untuk Error (X) */
+.custom-modal-box.error .custom-modal-icon { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; }
+.custom-modal-box.error { border-color: #ef4444; box-shadow: 0 0 30px rgba(239, 68, 68, 0.2); }
+.custom-modal-box.error .custom-modal-title { color: #ef4444; }
+.custom-modal-box.error .custom-modal-btn { background: #ef4444; color: #fff; }
+
+/* Style untuk Sukses (✓) */
+.custom-modal-box.success .custom-modal-icon { background: rgba(34, 197, 94, 0.2); color: #22c55e; border: 1px solid #22c55e; }
+.custom-modal-box.success { border-color: #22c55e; box-shadow: 0 0 30px rgba(34, 197, 94, 0.2); }
+.custom-modal-box.success .custom-modal-title { color: #22c55e; }
+.custom-modal-box.success .custom-modal-btn { background: #22c55e; color: #000; }
+
+.custom-modal-title { font-size: 18px; font-weight: bold; letter-spacing: 0.5px; }
+.custom-modal-body { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px; }
+.custom-modal-btn {
+  width: 100%; padding: 12px; border-radius: 10px; font-size: 14px;
+  font-weight: bold; cursor: pointer; border: none; font-family: 'Roboto Mono', monospace;
+  text-align: center; transition: 0.2s;
+}
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease; z-index: 9000;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-box {
+  background: #081525; border: 2px solid #cbb98e;
+  border-radius: 16px; width: 100%; max-width: 360px;
+  padding: 24px; text-align: center; color: #fff;
+  font-family: 'Roboto Mono', monospace;
+  box-shadow: 0 0 25px rgba(0,0,0,0.8);
+}
+.modal-icon {
+  width: 44px; height: 44px; background: #112238;
+  border: 1px solid #cbb98e; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 20px;
+}
+.modal-title { font-size: 16px; font-weight: bold; letter-spacing: 2px; margin-bottom: 4px; color: #fff; }
+.input-group { text-align: left; margin-bottom: 12px; }
+.input-label { font-size: 10px; color: #cbb98e; margin-bottom: 6px; display: block; }
+.input-wrapper { display: flex; align-items: center; background: #000; border: 1px solid #333; border-radius: 8px; padding: 0 12px; }
+.input-wrapper span { color: #888; font-size: 16px; margin-right: 8px; }
+.input-wrapper input { width: 100%; background: none; border: none; color: #fff; font-size: 14px; padding: 12px 0; outline: none; font-family: 'Roboto Mono', monospace; }
+.code-box { background: #000; border: 1px solid #333; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.code-text { font-size: 22px; font-weight: bold; letter-spacing: 4px; color: #fff; }
+.btn-group { display: flex; gap: 10px; margin-top: 15px; }
+.btn-modal { flex: 1; padding: 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; border: none; font-family: 'Roboto Mono', monospace; }
+.btn-modal-sec { background: #141414; border: 1px solid #333; color: #aaa; }
+.btn-modal-pri { background: #fff; color: #000; }
+.history-item { background: #112238; border: 1px solid #cbb98e; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-family: 'Roboto Mono', monospace; }
+.history-item .time { font-size: 10px; color: #888; display: block; margin-bottom: 4px; }
+.history-item .target { font-size: 14px; color: #ff3b40; font-weight: bold; }
+.history-item .details { font-size: 12px; color: #ccc; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- INTRO SPLASH SCREEN DENGAN TOMBOL SKIP -->
+<div class="intro hide" id="intro">
+    <button class="skip-btn" onclick="skipIntro()">SKIP ⏭</button>
+    <div class="intro-text">
+        <span class="word">WELCOME</span>
+        <span class="word">TO</span>
+        <span class="word">BONDES</span>
+        <span class="word">PROJECT</span>
+    </div>
+</div>
+
+<!-- PETIR & KILATAN -->
+<div class="lightning" id="flash"></div>
+
+<!-- CUSTOM NOTIFICATION MODAL (X atau ✓) -->
+<div class="custom-modal-overlay" id="customAlertModal">
+  <div class="custom-modal-box" id="customModalContainer">
+    <div class="custom-modal-header">
+      <div class="custom-modal-icon" id="customModalIcon">✕</div>
+      <div class="custom-modal-title" id="customModalTitle">Judul Status</div>
+    </div>
+    <div class="custom-modal-body" id="customModalBody">Pesan keterangan di sini...</div>
+    <button class="custom-modal-btn" onclick="closeCustomAlert()">OK</button>
+  </div>
+</div>
+
+<!-- 1. FINGERPRINT SCREEN -->
+<section id="fingerPage" class="screen">
+<div class="card">
+  <div style="font-family:Cinzel;font-size:26px;color:#9f151b;margin-bottom:10px">VERIFIKASI SIDIK JARI</div>
+  <div style="font-size:16px;color:#59452d;margin-bottom:20px">Tekan & tahan tombol di bawah untuk lanjut</div>
+  <div style="width:200px;height:200px;margin:auto;border-radius:50%;border:6px solid #df3737;background:#fffaf0;display:flex;align-items:center;justify-content:center;position:relative">
+    <div style="font-size:80px;color:#e1262d">◉</div>
+    <div id="percent" style="position:absolute;bottom:15px;font-family:Arial;font-size:16px;color:#d52227;font-weight:bold">0%</div>
+  </div>
+  <button id="holdButton" onmousedown="startVerify()" onmouseup="stopVerify()" ontouchstart="startVerify()" ontouchend="stopVerify()" style="background:#fffaf0;color:#c92329;border:3px solid #d52b30;margin-top:25px">TEKAN & TAHAN</button>
+</div>
+</section>
+
+<!-- 2. LOGIN SCREEN -->
+<section id="loginPage" class="screen hidden">
+<div class="card">
+  <div style="width:80px;height:80px;margin:auto;border-radius:24px;background:#081525;border:3px solid #d52a2a;display:flex;justify-content:center;align-items:center;color:white;font-family:Cinzel;font-size:22px;font-weight:bold">BP</div>
+  <h1 style="margin-top:15px;font-size:35px;color:#a51616">Bondes Project</h1>
+  <div style="font-size:18px;color:#59452d;margin-bottom:20px">Masuk untuk melanjutkan</div>
+  <div class="loginbox" style="text-align:left">
+    <div style="font-size:20px;margin-bottom:12px;border-left:6px solid #c91d24;padding-left:10px;font-family:'Roboto Mono',monospace;">Kredensial Akun</div>
+    <input id="username" type="text" placeholder="Username" value="">
+    <input id="password" type="password" placeholder="Password" value="">
+    <button onclick="login()">↪ Masuk</button>
+    <div style="margin-top:15px;text-align:center;color:#715b42;font-size:14px;font-family:'Roboto Mono',monospace;">Bondes Project Security</div>
+  </div>
+</div>
+</section>
+
+<!-- 3. MAIN APP PANEL -->
+<section id="panelPage" class="screen hidden" style="align-items:flex-start;">
+<div class="card" style="padding-bottom:20px">
+
+  <!-- TOP HEADER MENU -->
+  <div class="top-header">
+    <div class="header-left">
+      <div class="icon-btn" onclick="toggleDrawer()">☰</div>
+      <div class="greeting-text">
+        <b id="userDisplay">Halo User 👋</b>
+        <span id="top-role-text">● DEVELOPER</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="icon-btn" style="font-size:14px;font-weight:bold">3D</div>
+      <div class="icon-btn">🎧</div>
+      <div class="icon-btn" onclick="toggleDrawer()">👤</div>
+    </div>
+  </div>
+
+  <!-- DRAWER SIDEBAR -->
+  <div id="sideDrawer" class="drawer">
+    <div class="drawer-header">
+      <div style="font-weight:bold;font-size:18px">Menu Bondes Project</div>
+      <div class="icon-btn" onclick="toggleDrawer()" style="width:35px;height:35px">✕</div>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="width:70px;height:70px;margin:auto;border-radius:50%;border:2px solid #d52a2a;display:flex;align-items:center;justify-content:center;font-size:32px;background:#ffe6e6">👤</div>
+      <h3 style="margin-top:8px;font-size:20px;font-family:'Roboto Mono',monospace;" id="drawerUsername">User</h3>
+      <div id="sidebar-role-badge" style="color:#d52a2a;font-weight:bold;font-size:13px;font-family:'Roboto Mono',monospace;">DEVELOPER</div>
+      <div id="sidebarExpText" style="color:#777;font-size:10px;font-family:'Roboto Mono',monospace;margin-top:2px">Exp: Selamanya</div>
+    </div>
+
+    <div id="roleSwitcherContainer" class="role-switcher hidden">
+      <label><b>Uji Coba Ganti Role:</b></label>
+      <select id="roleSelector" onchange="changeRole(this.value)">
+        <option value="developer">DEVELOPER</option>
+        <option value="owner">OWNER</option>
+        <option value="tangan_kanan">TANGAN KANAN</option>
+        <option value="vip">VIP</option>
+        <option value="reseller">RESELLER</option>
+        <option value="member">MEMBER</option>
+      </select>
+    </div>
+
+    <div class="drawer-menu">
+      <div class="drawer-item" onclick="goPage('homePage'); toggleDrawer();">🏠 Beranda</div>
+      <div class="drawer-item" id="dynamic-page-btn" onclick="goPage('adminPage'); toggleDrawer();">⭐ Panel Manajemen</div>
+      <div class="drawer-item" onclick="goPage('historyPage'); toggleDrawer();">🕒 Riwayat Aktivitas</div>
+      <div class="drawer-item" onclick="openChangePassModal(); toggleDrawer();">🔒 Ubah Password</div>
+      <div class="drawer-item logout" onclick="backLogin()">🚪 Keluar</div>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <div id="homePage" class="page active">
+    <div class="banner">
+      <h2>BONDES PROJECT</h2>
+      <p>BONDES PROJECT SECURE PLATFORM</p>
+    </div>
+
+    <div class="loginbox">
+      <div class="profile-section">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar-box">👤</div>
+          <div style="text-align:left">
+            <h3 style="font-size:22px;letter-spacing:1px;font-family:'Roboto Mono',monospace;" id="bannerUsername">USER</h3>
+            <div class="dev-badge" id="homeDevBadge">DEVELOPER</div>
+          </div>
+        </div>
+      </div>
+      <hr style="border:0;border-top:1px dashed #dfcda7;margin:12px 0">
+      
+      <div class="stat-item">
+        <div class="stat-label"><span>BATTERY (Otomatis)</span><span id="batteryText">100%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="batteryFill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label"><span>RAM MEMORY</span><span id="ramText">100% Usage</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="ramFill" style="width:100%;background:#2980b9"></div></div>
+      </div>
+    </div>
+
+    <div class="manage-card" onclick="goPage('senderPage')">
+      <div class="manage-icon">📡</div>
+      <div class="manage-info" style="text-align:left">
+        <h3>Manage Sender</h3>
+        <p>Kelola WhatsApp sender</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / PANEL MANAJEMEN PAGE -->
+  <div id="adminPage" class="page">
+    <div class="loginbox" style="text-align:center;">
+      <div style="font-size:18px;font-weight:bold;margin-bottom:4px;font-family:'Roboto Mono',monospace;" id="page-title-role">DEVELOPER PANEL</div>
+      <div style="font-size:12px;color:#888;margin-bottom:10px;font-family:'Roboto Mono',monospace;">BONDES PROJECT SECURITY</div>
+    </div>
+
+    <div class="loginbox" id="createAccountSection">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:12px;border-left:6px solid #c91d24;padding-left:10px;font-family:'Roboto Mono',monospace;">➕ CREATE ACCOUNT</div>
+      <input type="text" id="newAccUser" placeholder="Username Baru">
+      <input type="password" id="newAccPass" placeholder="Password Baru">
+      <input type="number" id="newAccDays" placeholder="Durasi (Hari)">
+      <label style="font-size:12px;font-weight:bold;color:#651b18;margin-top:6px;display:block;font-family:'Roboto Mono',monospace;">Pilih Target Role:</label>
+      <select id="createRoleSelect"></select>
+      <button onclick="createNewAccount()">🚀 CREATE ACCOUNT</button>
+    </div>
+
+    <div id="noAccessCreateBox" class="loginbox hidden" style="text-align:center; padding: 25px;">
+      <div style="font-size:16px;font-weight:bold;color:#c90000;margin-bottom:5px;font-family:'Roboto Mono',monospace;">AKSES TERBATAS</div>
+      <div style="font-size:13px;color:#715b42;font-family:'Roboto Mono',monospace;">Role Anda tidak memiliki izin untuk membuat akun baru.</div>
+    </div>
+
+    <div class="loginbox">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:12px;border-left:6px solid #c91d24;padding-left:10px;font-family:'Roboto Mono',monospace;">⏱️ EXTEND DURATION</div>
+      <input type="text" placeholder="Username Target">
+      <input type="number" placeholder="Tambah Hari">
+      <button onclick="showAlert('success', 'Berhasil', 'Durasi akun berhasil ditambah!')">🔄 ADD DAYS</button>
+    </div>
+  </div>
+
+  <!-- BUG ATTACK PAGE -->
+  <div id="bugPage" class="page">
+    <div class="loginbox">
+      <div style="font-size:20px;font-weight:bold;margin-bottom:12px;border-left:6px solid #c91d24;padding-left:10px;font-family:'Roboto Mono',monospace;">BUG ATTACK</div>
+      
+      <div class="bug-mode-grid">
+        <div class="bug-mode-btn active" id="btnBugNomor" onclick="switchBugMode('nomor')">📱 BUG NOMOR</div>
+        <div class="bug-mode-btn" id="btnBugGrub" onclick="switchBugMode('grub')">👥 BUG GRUB</div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title" id="targetLabelTitle">📱 Nomor Target</div>
+        <div class="target-row" id="targetNomorRow">
+          <select id="countryCode">
+            <option value="+62">🇮🇩 +62</option>
+          </select>
+          <input id="targetNumber" type="text" placeholder="8123456789">
+        </div>
+        <div id="targetGrubRow" class="hidden">
+          <input id="targetGrubLink" type="text" placeholder="https://chat.whatsapp.com/...">
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title"><span id="payloadSectionTitle">⚙ BUG TYPE / PAYLOAD</span></div>
+        <div class="payload-list" id="payloadListContainer"></div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">SENDER // CONFIG</div>
+        <div class="sender-type-grid">
+          <div class="sender-card" onclick="selectSender('Global', this)">
+            🌐<b>Global</b><span>Unlimited</span>
+          </div>
+          <div class="sender-card selected" onclick="selectSender('Private', this)">
+            🛡️<b>Private</b><span>Session lu</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="executeBug()">🚀 KIRIM BUG ATTACK</button>
+    </div>
+  </div>
+
+  <!-- RIWAYAT AKTIVITAS PAGE -->
+  <div id="historyPage" class="page">
+    <div class="loginbox">
+      <div style="font-size:20px;font-weight:bold;margin-bottom:12px;border-left:6px solid #c91d24;padding-left:10px;font-family:'Roboto Mono',monospace;">RIWAYAT AKTIVITAS</div>
+      <div id="historyListBox">
+        <div style="text-align:center;padding:20px;color:#888;font-size:14px;font-family:'Roboto Mono',monospace;">Belum ada riwayat aktivitas bug.</div>
+      </div>
+      <button style="margin-top:15px;background:#c90000!important;color:#fff!important" onclick="clearHistory()">🗑️ Hapus Riwayat</button>
+    </div>
+  </div>
+
+  <!-- MANAGE SENDER PAGE -->
+  <div id="senderPage" class="page">
+    <div class="loginbox" style="text-align:center;padding:30px 15px">
+      <div style="font-size:18px;font-weight:bold;margin-bottom:5px;font-family:'Roboto Mono',monospace;">BONDESXX SENDER</div>
+      <div style="font-size:12px;color:#888;margin-bottom:25px;font-family:'Roboto Mono',monospace;"><span id="activeNodesCount">0</span> ACTIVE NODES</div>
+      <div id="emptySenderBox">
+        <div style="font-size:16px;font-weight:bold;margin-bottom:5px;font-family:'Roboto Mono',monospace;">NO SENDER FOUND</div>
+      </div>
+      <div id="senderListBox" class="hidden"></div>
+      <button style="max-width:220px;margin:0 auto;" onclick="openAddSenderModal()">+ ADD SENDER</button>
+    </div>
+  </div>
+
+  <!-- INFO PAGE -->
+  <div id="infoPage" class="page">
+    <div class="loginbox" style="text-align:center">
+      <div style="font-size:22px;font-weight:bold;color:#a51616;margin-bottom:10px">Bondes Project</div>
+      <div style="font-size:15px;color:#59452d">Developer <b id="infoDevName">Danzz</b></div>
+    </div>
+  </div>
+
+  <!-- RAT PAGE -->
+  <div id="ratPage" class="page">
+    <div class="loginbox" style="text-align:center"><div style="padding:20px;font-size:16px;color:#8a7560;font-family:'Roboto Mono',monospace;">Fitur RAT belum tersedia.</div></div>
+  </div>
+
+  <!-- TOOLS PAGE -->
+  <div id="toolsPage" class="page">
+    <div class="loginbox" style="text-align:center"><div style="padding:20px;font-size:16px;color:#8a7560;font-family:'Roboto Mono',monospace;">Tools belum tersedia.</div></div>
+  </div>
+
+</div>
+</section>
+
+<!-- BOTTOM NAVIGATION BAR -->
+<div id="navwrap" class="navwrap hidden">
+<div class="nav">
+  <button data-page="homePage" class="active" onclick="goPage('homePage')"><span class="ico">⌂</span><span class="label">Home</span></button>
+  <button data-page="infoPage" onclick="goPage('infoPage')"><span class="ico">ⓘ</span><span class="label">Info</span></button>
+  <div class="center-control"><button onclick="goPage('bugPage')">💬</button><small>Bug</small></div>
+  <button data-page="ratPage" onclick="goPage('ratPage')"><span class="ico">💻</span><span class="label">RAT</span></button>
+  <button data-page="toolsPage" onclick="goPage('toolsPage')"><span class="ico">🛠</span><span class="label">Tools</span></button>
+</div>
+</div>
+
+<!-- MODAL TAMBAH SENDER -->
+<div class="modal-overlay" id="modalAddSender">
+  <div class="modal-box">
+    <div class="modal-icon">🔗</div>
+    <div class="modal-title">ADD SENDER</div>
+    <div class="input-group">
+      <label class="input-label">PHONE NUMBER</label>
+      <div class="input-wrapper">
+        <span>📞</span>
+        <input type="text" id="senderPhoneInput" value="621234567890">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-modal btn-modal-sec" onclick="closeSenderModal('modalAddSender')">CANCEL</button>
+      <button class="btn-modal btn-modal-pri" onclick="generateSenderCode()">GENERATE</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAIRING CODE -->
+<div class="modal-overlay" id="modalPairingCode">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <div class="modal-title">PAIRING CODE</div>
+    <div class="code-box"><div class="code-text" id="displayPairingCode">BONDESXX</div></div>
+    <button class="btn-modal btn-modal-pri" style="width:100%" onclick="finishPairing()">✓ DONE</button>
+  </div>
+</div>
+
+<!-- MODAL UBAH PASSWORD -->
+<div class="modal-overlay" id="modalChangePass">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <div class="modal-title">UBAH PASSWORD</div>
+    <div class="input-group">
+      <label class="input-label">PASSWORD LAMA</label>
+      <div class="input-wrapper"><span>🔑</span><input type="password" id="oldPassInput"></div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">PASSWORD BARU</label>
+      <div class="input-wrapper"><span>✨</span><input type="password" id="newPassInput"></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-modal btn-modal-sec" onclick="closeSenderModal('modalChangePass')">BATAL</button>
+      <button class="btn-modal btn-modal-pri" onclick="handleChangePassword()">SIMPAN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let usersDatabase = [
+  { username: "danzz", password: "0704", role: "developer", exp: "9999-999-999" },
+  { username: "ditzz", password: "44", role: "developer", exp: "999999 Hari" }
+];
+
+let currentUserObj = null;
+let currentBugMode = "nomor";
+let selectedSenderMode = "Private";
+let timer, progress = 0;
+let senderList = [];
+let bugHistory = [];
+let introTimeout = null;
+
+// FUNGSI CUSTOM ALERT POPUP (X atau ✓)
+function showAlert(type, title, message) {
+  const modalOverlay = document.getElementById("customAlertModal");
+  const modalBox = document.getElementById("customModalContainer");
+  const modalIcon = document.getElementById("customModalIcon");
+  const modalTitle = document.getElementById("customModalTitle");
+  const modalBody = document.getElementById("customModalBody");
+
+  modalBox.className = "custom-modal-box " + type; // "success" atau "error"
+  
+  if (type === "success") {
+    modalIcon.textContent = "✓";
+  } else {
+    modalIcon.textContent = "✕";
+  }
+
+  modalTitle.textContent = title;
+  modalBody.textContent = message;
+  modalOverlay.classList.add("active");
+}
+
+function closeCustomAlert() {
+  document.getElementById("customAlertModal").classList.remove("active");
+}
+
+function initDeviceStats() {
+  if (navigator.getBattery) {
+    navigator.getBattery().then(battery => {
+      updateBattery(battery);
+      battery.addEventListener('levelchange', () => updateBattery(battery));
+    });
+  } else {
+    document.getElementById("batteryText").textContent = "95%";
+    document.getElementById("batteryFill").style.width = "95%";
+  }
+}
+
+function updateBattery(battery) {
+  const lvl = Math.round(battery.level * 100);
+  document.getElementById("batteryText").textContent = lvl + "%";
+  document.getElementById("batteryFill").style.width = lvl + "%";
+  
+  const ramUsage = Math.floor(Math.random() * (75 - 40 + 1)) + 40;
+  document.getElementById("ramText").textContent = ramUsage + "% Usage";
+  document.getElementById("ramFill").style.width = ramUsage + "%";
+}
+
+function startVerify() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    progress += 10;
+    document.getElementById("percent").textContent = progress + "%";
+    if (progress >= 100) {
+      clearInterval(timer);
+      document.getElementById("fingerPage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+      progress = 0;
+    }
+  }, 80);
+}
+
+function stopVerify() {
+  if (progress < 100) {
+    clearInterval(timer);
+    progress = 0;
+    document.getElementById("percent").textContent = "0%";
+  }
+}
+
+function login() {
+  const inputUser = document.getElementById("username").value.trim().toLowerCase();
+  const inputPass = document.getElementById("password").value;
+  
+  if (!inputUser || !inputPass) { 
+    showAlert("error", "Data Tidak Lengkap", "Harap masukkan username dan password dengan benar."); 
+    return; 
+  }
+
+  const foundUser = usersDatabase.find(u => u.username === inputUser && u.password === inputPass);
+
+  if (foundUser) {
+    currentUserObj = foundUser;
+    document.getElementById("loginPage").classList.add("hidden");
+
+    const introEl = document.getElementById("intro");
+    introEl.classList.remove("hide");
+    thunderStorm();
+
+    introTimeout = setTimeout(() => {
+      finishIntroAndOpenApp();
+    }, 4200);
+
+  } else {
+    showAlert("error", "Gagal Masuk", "Username atau Password salah! Periksa kembali kredensial Anda.");
+  }
+}
+
+function skipIntro() {
+  clearTimeout(introTimeout);
+  finishIntroAndOpenApp();
+}
+
+function finishIntroAndOpenApp() {
+  const introEl = document.getElementById("intro");
+  introEl.classList.add("hide");
+
+  const user = currentUserObj.username.toUpperCase();
+  const role = currentUserObj.role;
+
+  applyRolePermissions(role, currentUserObj.exp);
+
+  document.getElementById("userDisplay").textContent = `Halo ${user} 👋`;
+  document.getElementById("bannerUsername").textContent = user;
+  document.getElementById("drawerUsername").textContent = user;
+  document.getElementById("infoDevName").textContent = user;
+
+  document.getElementById("panelPage").classList.remove("hidden");
+  document.getElementById("navwrap").classList.remove("hidden");
+  
+  initDeviceStats();
+  renderPayloads();
+}
+
+function backLogin() {
+  document.getElementById("sideDrawer").classList.remove("open");
+  document.getElementById("panelPage").classList.add("hidden");
+  document.getElementById("navwrap").classList.add("hidden");
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("fingerPage").classList.remove("hidden");
+}
+
+function goPage(id) {
+  document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button[data-page]").forEach(x => x.classList.toggle("active", x.dataset.page === id));
+}
+
+function toggleDrawer() {
+  document.getElementById("sideDrawer").classList.toggle("open");
+}
+
+function changeRole(role) {
+  applyRolePermissions(role, "2054-02-19");
+}
+
+function applyRolePermissions(role, expText) {
+  let roleBadge = document.getElementById("sidebar-role-badge");
+  let topRoleText = document.getElementById("top-role-text");
+  let pageTitleRole = document.getElementById("page-title-role");
+  let homeDevBadge = document.getElementById("homeDevBadge");
+  let createAccountSection = document.getElementById("createAccountSection");
+  let noAccessCreateBox = document.getElementById("noAccessCreateBox");
+  let createSelect = document.getElementById("createRoleSelect");
+  let sidebarExpText = document.getElementById("sidebarExpText");
+  let roleSwitcherContainer = document.getElementById("roleSwitcherContainer");
+
+  let roleUpper = role.toUpperCase().replace('_', ' ');
+  roleBadge.innerText = roleUpper;
+  topRoleText.innerText = `● ${roleUpper}`;
+  pageTitleRole.innerText = `${roleUpper} PANEL`;
+  homeDevBadge.innerText = roleUpper;
+  sidebarExpText.innerText = `Exp: ${expText}`;
+
+  if (currentUserObj && currentUserObj.role === "developer") {
+    roleSwitcherContainer.classList.remove("hidden");
+  } else {
+    roleSwitcherContainer.classList.add("hidden");
+  }
+
+  if (role === "vip" || role === "member") {
+    createAccountSection.classList.add("hidden");
+    noAccessCreateBox.classList.remove("hidden");
+  } else {
+    createAccountSection.classList.remove("hidden");
+    noAccessCreateBox.classList.add("hidden");
+
+    let optionsHTML = `
+      <option value="owner">● OWNER</option>
+      <option value="tangan_kanan">● TANGAN KANAN</option>
+      <option value="vip">● VIP</option>
+      <option value="reseller">● RESELLER</option>
+      <option value="member">● MEMBER</option>
+    `;
+    createSelect.innerHTML = optionsHTML;
+  }
+}
+
+function createNewAccount() {
+  const uName = document.getElementById("newAccUser").value.trim().toLowerCase();
+  const uPass = document.getElementById("newAccPass").value.trim();
+  const uDays = document.getElementById("newAccDays").value.trim();
+  const uRole = document.getElementById("createRoleSelect").value;
+
+  if (!uName || !uPass || !uDays) {
+    showAlert("error", "Data Tidak Lengkap", "Harap isi semua kolom pembuatan akun!");
+    return;
+  }
+
+  if (usersDatabase.some(u => u.username === uName)) {
+    showAlert("error", "Username Terdaftar", "Username sudah terdaftar! Gunakan username lain.");
+    return;
+  }
+
+  usersDatabase.push({
+    username: uName,
+    password: uPass,
+    role: uRole,
+    exp: uDays + " Hari"
+  });
+
+  showAlert("success", "Akun Dibuat", `Akun ${uName} berhasil dibuat dengan durasi ${uDays} Hari!`);
+  
+  document.getElementById("newAccUser").value = "";
+  document.getElementById("newAccPass").value = "";
+  document.getElementById("newAccDays").value = "";
+}
+
+function switchBugMode(mode) {
+  currentBugMode = mode;
+  const btnNomor = document.getElementById("btnBugNomor");
+  const btnGrub = document.getElementById("btnBugGrub");
+  const labelTitle = document.getElementById("targetLabelTitle");
+  const rowNomor = document.getElementById("targetNomorRow");
+  const rowGrub = document.getElementById("targetGrubRow");
+
+  if (mode === 'nomor') {
+    btnNomor.classList.add("active");
+    btnGrub.classList.remove("active");
+    labelTitle.textContent = "📱 Nomor Target";
+    rowNomor.classList.remove("hidden");
+    rowGrub.classList.add("hidden");
+  } else {
+    btnGrub.classList.add("active");
+    btnNomor.classList.remove("active");
+    labelTitle.textContent = "👥 Link Grup WhatsApp";
+    rowNomor.classList.add("hidden");
+    rowGrub.classList.remove("hidden");
+  }
+  renderPayloads();
+}
+
+function renderPayloads() {
+  const container = document.getElementById("payloadListContainer");
+  let html = "";
+
+  if (currentBugMode === 'nomor') {
+    const payloadsNomor = ["Forclose invisible", "Forclose no click", "Delay invisible", "Delay hard", "Crash"];
+    payloadsNomor.forEach((p, idx) => {
+      html += `<label class="payload-item">
+        <span>🤖 [ ${p} ]</span>
+        <input type="radio" name="bugType" value="${p}" ${idx === 0 ? 'checked' : ''}>
+      </label>`;
+    });
+  } else {
+    const payloadsGrub = ["Kill GB ANJ", "Band GB"];
+    payloadsGrub.forEach((p, idx) => {
+      html += `<label class="payload-item">
+        <span>👥 [ ${p} ]</span>
+        <input type="radio" name="bugType" value="${p}" ${idx === 0 ? 'checked' : ''}>
+      </label>`;
+    });
+  }
+  container.innerHTML = html;
+}
+
+function selectSender(mode, el) {
+  selectedSenderMode = mode;
+  document.querySelectorAll('.sender-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function executeBug() {
+  let targetVal = "";
+  if (currentBugMode === 'nomor') {
+    const country = document.getElementById("countryCode").value;
+    const number = document.getElementById("targetNumber").value.trim();
+    if (!number || number.length < 5) { 
+      showAlert("error", "Nomor Tidak Valid", "Gunakan format internasional.\nContoh: +62812xxxxxxxxx"); 
+      return; 
+    }
+    targetVal = country + number;
+  } else {
+    const linkGrub = document.getElementById("targetGrubLink").value.trim();
+    if (!linkGrub || !linkGrub.includes("chat.whatsapp.com")) { 
+      showAlert("error", "Link Tidak Valid", "Link grup WhatsApp tidak valid atau kosong."); 
+      return; 
+    }
+    targetVal = linkGrub;
+  }
+
+  const checkedBug = document.querySelector('input[name="bugType"]:checked');
+  if (!checkedBug) { 
+    showAlert("error", "Payload Kosong", "Pilih tipe bug terlebih dahulu!"); 
+    return; 
+  }
+
+  const bugType = checkedBug.value;
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('id-ID') + ' - ' + now.toLocaleTimeString('id-ID');
+
+  // Popup sukses centang hijau
+  showAlert("success", "Serangan Berhasil", `Payload [${bugType}] berhasil dikirim ke ${targetVal} via ${selectedSenderMode}!`);
+
+  bugHistory.unshift({
+    target: targetVal,
+    type: bugType,
+    sender: selectedSenderMode,
+    time: timeStr
+  });
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = document.getElementById("historyListBox");
+  if (bugHistory.length === 0) {
+    box.innerHTML = `<div style="text-align:center;padding:20px;color:#888;font-size:14px;font-family:'Roboto Mono',monospace;">Belum ada riwayat aktivitas bug.</div>`;
+    return;
+  }
+  let html = "";
+  bugHistory.forEach(item => {
+    html += `<div class="history-item">
+      <span class="time">🕒 ${item.time}</span>
+      <div class="target">🎯 Target: ${item.target}</div>
+      <div class="details">⚙ Bug: ${item.type} | Sender: ${item.sender}</div>
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+function clearHistory() {
+  if (confirm("Hapus seluruh riwayat?")) {
+    bugHistory = [];
+    renderHistory();
+  }
+}
+
+function openChangePassModal() { document.getElementById("modalChangePass").classList.add("active"); }
+function closeSenderModal(id) { document.getElementById(id).classList.remove("active"); }
+
+function handleChangePassword() {
+  const oldP = document.getElementById("oldPassInput").value;
+  const newP = document.getElementById("newPassInput").value.trim();
+  if (!currentUserObj || oldP !== currentUserObj.password) { 
+    showAlert("error", "Password Salah", "Password lama yang Anda masukkan tidak sesuai!"); 
+    return; 
+  }
+  currentUserObj.password = newP;
+  showAlert("success", "Berhasil", "Password berhasil diubah!");
+  closeSenderModal("modalChangePass");
+}
+
+function openAddSenderModal() { document.getElementById("modalAddSender").classList.add("active"); }
+
+function generateSenderCode() {
+  const num = document.getElementById("senderPhoneInput").value.trim();
+  if (!num) { 
+    showAlert("error", "Nomor Kosong", "Masukkan nomor sender terlebih dahulu!"); 
+    return; 
+  }
+  closeSenderModal('modalAddSender');
+  document.getElementById("modalPairingCode").classList.add("active");
+}
+
+function finishPairing() {
+  senderList.push("Aktif");
+  document.getElementById("activeNodesCount").textContent = senderList.length;
+  closeSenderModal('modalPairingCode');
+  showAlert("success", "Terhubung", "Sender berhasil dihubungkan!");
+}
+
+/* THUNDER SCRIPT */
+function createBolt() {
+    const bolt = document.createElement("div");
+    bolt.className = "bolt";
+    bolt.style.left = Math.random() * 95 + "%";
+    bolt.style.top = Math.random() * 35 + "%";
+    const scale = Math.random() * .8 + .7;
+    bolt.style.transform = `scale(${scale})`;
+    document.body.appendChild(bolt);
+
+    setTimeout(() => { bolt.classList.add("show"); }, Math.random() * 80);
+    setTimeout(() => { bolt.remove(); }, 500);
+}
+
+function thunderStorm() {
+    const flash = document.getElementById("flash");
+    flash.classList.remove("flash");
+    void flash.offsetWidth;
+    flash.classList.add("flash");
+
+    const amount = Math.floor(Math.random() * 8) + 8;
+    for (let i = 0; i < amount; i++) {
+        setTimeout(() => { createBolt(); }, Math.random() * 500);
+    }
+}
+</script>
+</body>
+</html>
