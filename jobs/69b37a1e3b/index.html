@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>X GUARDIAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Share Tech Mono',monospace;-webkit-tap-highlight-color:transparent}
+body{background:#060913;color:#fff;height:100vh;overflow:hidden;display:flex;justify-content:center;background-image:radial-gradient(circle at top,#111827 0%,#060913 100%)}
+.app{width:100%;max-width:420px;height:100%;position:relative;background:rgba(0,0,0,.2)}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;padding:20px;overflow-y:auto;opacity:0;transition:.3s;padding-bottom:80px}
+.screen.active{display:flex;opacity:1;z-index:10}
+.center{justify-content:center;align-items:center;text-align:center;padding-bottom:20px}
+.title{font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:2px}
+.text-muted{color:#666;font-size:.8rem;letter-spacing:2px}
+.btn{background:rgba(255,255,255,.05);border:1px solid #333;color:#fff;padding:15px;border-radius:12px;font-weight:bold;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;transition:.2s}
+.btn:active{transform:scale(.95);background:rgba(255,255,255,.1)}
+.btn-primary{background:#f33;border:none;box-shadow:0 4px 15px rgba(255,51,51,.3)}
+.btn-primary:active{background:#c00}
+#splash{justify-content:center;align-items:center;text-align:center}
+.splash-title{font-size:3rem;margin-bottom:10px;text-shadow:0 0 20px rgba(255,51,51,.6)}
+.card{background:#0d111a;border:1px solid #1f2937;border-radius:15px;padding:30px 20px;box-shadow:0 10px 30px rgba(0,0,0,.5);width:100%}
+.inp-group{margin-bottom:20px;text-align:left}
+.inp-group label{display:block;margin-bottom:8px;color:#f33;font-size:.85rem;font-family:'Orbitron',sans-serif}
+.inp-wrap{display:flex;align-items:center;background:#000;border:1px solid #333;border-radius:8px;padding:12px}
+.inp-wrap i{color:#666;margin-right:10px}
+.inp-wrap input{background:0 0;border:none;color:#fff;width:100%;outline:0;font-family:'Share Tech Mono',monospace;font-size:1rem}
+.err{color:#f33;font-size:.8rem;text-align:center;margin-bottom:10px;display:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.clock{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:700;margin-bottom:40px;text-shadow:0 0 10px rgba(255,255,255,.3)}
+.bio-wrap{position:relative;width:160px;height:160px;margin-bottom:20px;cursor:pointer}
+.bio-circle{width:100%;height:100%;border:2px solid #333;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:5rem;color:#f33;background:#0d111a;position:relative;overflow:hidden}
+.scan-line{position:absolute;top:0;left:0;width:100%;height:4px;background:#f33;box-shadow:0 0 15px #f33;opacity:0}
+.scanning .scan-line{opacity:1;animation:scan 1.5s linear infinite}
+@keyframes scan{0%{top:0}50%{top:100%}100%{top:0}}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #1f2937}
+.top-bar h2{font-size:1.2rem;font-family:'Orbitron',sans-serif}
+.top-bar i{color:#666}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;background:#0d111a;border-top:1px solid #1f2937;display:flex;justify-content:space-around;padding:15px 0;z-index:20}
+.nav-item{display:flex;flex-direction:column;align-items:center;color:#555;font-size:1.3rem;cursor:pointer;transition:.3s}
+.nav-item span{font-size:.65rem;margin-top:5px}
+.nav-item.active,.nav-item:active{color:#f33}
+.profile-card{background:#0d111a;border:1px solid #1f2937;border-radius:15px;padding:20px;display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.avatar{width:60px;height:60px;border-radius:50%;background:rgba(255,51,51,.1);display:flex;justify-content:center;align-items:center;font-size:2rem;color:#f33;border:2px solid #f33}
+.profile-info h3{font-size:1.3rem;display:flex;align-items:center;gap:8px}
+.profile-info h3 i{color:#0af;font-size:1rem}
+.badge{background:#f33;color:#fff;font-size:.7rem;padding:3px 8px;border-radius:5px;margin-top:5px;display:inline-block;font-weight:bold;letter-spacing:1px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-box{background:#0d111a;border:1px solid #1f2937;border-radius:12px;padding:15px 10px;text-align:center}
+.stat-box i{color:#f33;font-size:1.2rem;margin-bottom:5px}
+.stat-box h4{font-size:.7rem;color:#888}
+.stat-box p{font-family:'Orbitron',sans-serif;font-weight:bold;font-size:1.1rem;margin-top:5px}
+.banner{background:linear-gradient(45deg,#000,#1a0000);border:1px solid #f33;border-radius:15px;padding:30px 20px;text-align:center;margin-bottom:20px;box-shadow:0 0 20px rgba(255,51,51,.2)}
+.banner h2{font-family:'Orbitron',sans-serif;font-size:1.8rem;text-shadow:0 0 10px #f33}
+.sec-title{border-left:3px solid #f33;padding-left:10px;font-weight:bold;margin-bottom:15px;font-size:1rem}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.q-card{background:#0d111a;border:1px solid #1f2937;border-radius:12px;padding:20px 15px;text-align:center;text-decoration:none;color:#fff;transition:.2s}
+.q-card:active{background:#1a2332}
+.q-card i{font-size:2rem;margin-bottom:10px}
+.tg-icon{color:#08c}.wa-icon{color:#25D366}
+.q-card h4{font-size:.9rem}.q-card p{font-size:.7rem;color:#666;margin-top:5px}
+.wa-header{background:#0d111a;border:1px solid #1f2937;border-radius:15px;padding:20px;display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.wa-icon{width:50px;height:50px;background:rgba(255,51,51,.1);border-radius:50%;display:flex;justify-content:center;align-items:center;color:#f33;font-size:1.5rem}
+.wa-text h3{font-size:1.2rem;margin-bottom:5px;font-family:'Orbitron',sans-serif}
+.wa-text p{font-size:.8rem;color:#666}
+.tab-menu{display:flex;background:#0d111a;border:1px solid #1f2937;border-radius:12px;padding:5px;margin-bottom:20px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:8px;color:#888;font-weight:bold;font-size:.9rem}
+.tab.active{background:#1f2937;color:#fff}
+.section-box{background:#0d111a;border:1px solid #1f2937;border-radius:15px;padding:20px;margin-bottom:15px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.sec-title-box{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:bold}
+.sec-title-box i{color:#f33}
+.switch{display:flex;background:#000;border:1px solid #333;border-radius:8px;padding:3px}
+.sw-btn{padding:5px 10px;font-size:.75rem;border-radius:6px;color:#666;cursor:pointer}
+.sw-btn.active{background:#333;color:#fff}
+.input-area{width:100%;background:#000;border:1px solid #333;border-radius:10px;padding:12px;color:#fff;outline:0}
+.dropdown{background:#000;border:1px solid #333;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-top:10px}
+.dropdown i{color:#666}
+.dropdown-list{display:none;background:#000;border:1px solid #333;border-radius:10px;margin-top:5px;max-height:200px;overflow-y:auto}
+.dropdown-list.active{display:block}
+.dropdown-item{padding:12px 15px;border-bottom:1px solid #111;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:.9rem}
+.dropdown-item:active{background:#1a1a1a}
+.dropdown-item i{color:#f33;font-size:.8rem;background:rgba(255,51,51,.1);padding:5px;border-radius:5px}
+.tools-header{background:rgba(255,255,255,.03);border:1px solid #1f2937;border-radius:15px;padding:20px;display:flex;align-items:center;gap:15px;margin-bottom:20px}
+.tools-icon{width:50px;height:50px;background:rgba(255,51,51,.1);border-radius:12px;display:flex;justify-content:center;align-items:center;color:#f33;font-size:1.5rem}
+.badge-green{background:rgba(0,255,136,.1);color:#0f8;border:1px solid rgba(0,255,136,.3);padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:bold}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tool-card{background:#0d111a;border:1px solid #1f2937;border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:15px}
+.tool-icon{width:35px;height:35px;background:rgba(255,51,51,.1);border-radius:8px;display:flex;justify-content:center;align-items:center;color:#f33;font-size:1.1rem}
+.tool-name{font-size:.85rem;font-weight:bold;line-height:1.2}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="splash" class="screen active center">
+<h1 class="title splash-title">X GUARDIAN</h1>
+<p style="color:#f33;letter-spacing:3px;margin-bottom:40px;font-size:.9rem">SYSTEM EXPLOITATION</p>
+<button class="btn btn-primary" style="width:80%" onclick="nav('bio')"><i class="fas fa-power-off"></i> MULAI SISTEM</button>
+</div>
+
+<div id="bio" class="screen center">
+<div class="clock" id="clock">00:00:00</div>
+<div class="bio-wrap" id="bio-btn">
+<div class="bio-circle"><i class="fas fa-fingerprint"></i><div class="scan-line"></div></div>
+</div>
+<div style="font-size:1.2rem;font-weight:bold;margin-bottom:10px;">BIOMETRIC VERIFY</div>
+<div style="color:#666;font-size:.9rem" id="bio-text">Tekan & tahan ikon sidik jari</div>
+</div>
+
+<div id="login" class="screen center">
+<div class="card">
+<h2 class="title" style="text-align:center;margin-bottom:5px">X GUARDIAN</h2>
+<p class="text-muted" style="text-align:center;margin-bottom:30px">SECURE ACCESS</p>
+<div class="inp-group">
+<label><i class="fas fa-user"></i> USERNAME</label>
+<div class="inp-wrap"><i class="fas fa-user-circle"></i><input type="text" id="user" value="Danxzz"></div>
+</div>
+<div class="inp-group">
+<label><i class="fas fa-lock"></i> PASSWORD</label>
+<div class="inp-wrap"><i class="fas fa-key"></i><input type="password" id="pass" placeholder="Masukkan password"><i class="fas fa-eye-slash" style="cursor:pointer" onclick="togglePass()"></i></div>
+</div>
+<div class="err" id="err">AKSES DITOLAK: Username atau Password salah!</div>
+<button class="btn btn-primary" style="width:100%" onclick="login()"><i class="fas fa-sign-in-alt"></i> SIGN IN</button>
+</div>
+</div>
+
+<div id="home" class="screen">
+<div class="top-bar"><h2 class="title">HOME</h2><i class="fas fa-bell"></i></div>
+<div class="profile-card">
+<div class="avatar"><i class="fas fa-user-secret"></i></div>
+<div class="profile-info">
+<h3>Danxzz <i class="fas fa-check-circle"></i></h3>
+<div class="badge">DEVELOPER</div>
+</div>
+</div>
+<div class="stats-grid">
+<div class="stat-box"><i class="fas fa-server"></i><h4>STATUS</h4><p style="color:#0f8">ONLINE</p></div>
+<div class="stat-box"><i class="fas fa-hourglass-half"></i><h4>SISA HARI</h4><p>99997</p></div>
+<div class="stat-box"><i class="fas fa-link"></i><h4>SESSIONS</h4><p>0</p></div>
+</div>
+<div class="banner"><h2>X GUARDIAN</h2><p style="color:#f33;font-size:.8rem;margin-top:10px;letter-spacing:2px">PREMIUM ACCESS</p></div>
+<div class="sec-title">QUICK ACTIONS</div>
+<div class="quick-grid">
+<a href="https://t.me/frdn_ajaaa" target="_blank" class="q-card"><i class="fab fa-telegram-plane tg-icon"></i><h4>Join Channel</h4><p>Get updates</p></a>
+<a href="#" class="q-card" onclick="alert('Hubungi support untuk link grup WA.')"><i class="fab fa-whatsapp wa-icon"></i><h4>Join WhatsApp</h4><p>Community group</p></a>
+</div>
+</div>
+
+<div id="wa-crash" class="screen">
+<div class="top-bar"><h2 class="title">WHATSAPP</h2><i class="fas fa-bell"></i></div>
+<div class="wa-header">
+<div class="wa-icon"><i class="fas fa-bug"></i></div>
+<div class="wa-text"><h3>WhatsApp Crash</h3><p>WhatsApp Bug Sender</p></div>
+</div>
+<div class="tab-menu"><div class="tab active">Attack</div><div class="tab">Senders</div></div>
+<div class="section-box">
+<div class="sec-head">
+<div class="sec-title-box"><i class="fas fa-bullseye"></i> Target</div>
+<div class="switch">
+<div class="sw-btn active" id="sw-num" onclick="switchTarget('num')"><i class="fas fa-mobile-alt"></i> Number</div>
+<div class="sw-btn" id="sw-grp" onclick="switchTarget('grp')"><i class="fas fa-users"></i> Group</div>
+</div>
+</div>
+<div id="target-num"><div style="display:flex;gap:10px"><select class="input-area" style="width:80px"><option>🇮🇩 +62</option></select><input type="text" class="input-area" placeholder="8xxxxxxxxxx"></div></div>
+<div id="target-grp" style="display:none"><input type="text" class="input-area" placeholder="https://chat.whatsapp.com/..." disabled><p style="color:#f33;font-size:.8rem;margin-top:10px">*Fitur Group belum tersedia.</p></div>
+</div>
+<div class="section-box">
+<div class="sec-title-box" style="margin-bottom:5px"><i class="fas fa-sliders-h"></i> Setting Bug</div>
+<p class="text-muted" style="margin-bottom:10px">Pilih Bug</p>
+<div class="dropdown" onclick="toggleDropdown()"><span id="selected-bug">DELAY X CRASH</span><i class="fas fa-chevron-down"></i></div>
+<div class="dropdown-list" id="bug-list"></div>
+</div>
+<div style="display:flex;gap:10px;margin-bottom:20px">
+<div class="btn btn-primary" style="flex:1;flex-direction:column;gap:5px"><span>PRIVATE</span><span style="font-size:.7rem;opacity:.8">0 Active</span></div>
+<div class="btn" style="flex:1;flex-direction:column;gap:5px;background:#0d111a;border-color:#1f2937"><span>GLOBAL</span><span style="font-size:.7rem;color:#666">No Sender</span></div>
+</div>
+<button class="btn btn-primary" style="width:100%;padding:20px;font-size:1.1rem" onclick="alert('Eksekusi Bug: ' + document.getElementById('selected-bug').innerText)"><i class="fas fa-bolt"></i> Send Bug</button>
+</div>
+
+<div id="tools" class="screen">
+<div class="top-bar"><h2 class="title">TOOLS</h2><i class="fas fa-bell"></i></div>
+<div class="tools-header">
+<div class="tools-icon"><i class="fas fa-tools"></i></div>
+<div style="flex:1"><h3>Tools & Utilities</h3><p class="text-muted" style="font-size:.75rem">Pengujian jaringan, OSINT</p></div>
+<div class="badge-green">9 MODUL</div>
+</div>
+<div class="tools-grid">
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-comment-dots"></i></div><div class="tool-name">Spam OTP WhatsApp</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-envelope-open-text"></i></div><div class="tool-name">Spam NGL</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-wifi"></i></div><div class="tool-name">WiFi Killer Inter...</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-globe"></i></div><div class="tool-name">Domain OSINT</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-play-circle"></i></div><div class="tool-name">TikTok Downloader</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-qrcode"></i></div><div class="tool-name">QR Generator</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-server"></i></div><div class="tool-name">Manage Server</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-broadcast-tower"></i></div><div class="tool-name">WiFi Killer (Ext)</div></div>
+<div class="tool-card"><div class="tool-icon"><i class="fas fa-shield-alt"></i></div><div class="tool-name">IP Tracker</div></div>
+</div>
+</div>
+
+<div class="bottom-nav" id="bottom-nav" style="display:none">
+<div class="nav-item active" id="nav-home" onclick="nav('home', 'nav-home')"><i class="fas fa-home"></i><span>Home</span></div>
+<div class="nav-item" id="nav-wa" onclick="nav('wa-crash', 'nav-wa')"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></div>
+<div class="nav-item" id="nav-chat" onclick="alert('Fitur Chat dalam perbaikan')"><i class="far fa-comment-alt"></i><span>Chat</span></div>
+<div class="nav-item" id="nav-tools" onclick="nav('tools', 'nav-tools')"><i class="fas fa-tools"></i><span>Tools</span></div>
+</div>
+
+</div>
+<script>
+function nav(s,n){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(s).classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));if(n)document.getElementById(n).classList.add('active')}
+setInterval(()=>{let d=new Date();let c=document.getElementById('clock');if(c)c.innerText=d.toLocaleTimeString('id-ID',{hour12:false})},1000);
+let hold,b=document.getElementById('bio-btn'),bt=document.getElementById('bio-text');
+function startScan(e){e.preventDefault();b.classList.add('scanning');bt.innerText="MEMINDAI SIDIK JARI...";hold=setTimeout(()=>{b.classList.remove('scanning');bt.innerText="AKSES DITERIMA";nav('login')},2000)}
+function endScan(){clearTimeout(hold);b.classList.remove('scanning');bt.innerText="Tekan & tahan ikon sidik jari"}
+if(b){b.addEventListener('mousedown',startScan);b.addEventListener('touchstart',startScan);b.addEventListener('mouseup',endScan);b.addEventListener('touchend',endScan);b.addEventListener('mouseleave',endScan)}
+function togglePass(){let p=document.getElementById('pass');p.type=p.type==='password'?'text':'password'}
+function login(){let u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value.trim(),e=document.getElementById('err');if(u==='Danxzz'&&p==='0704'){e.style.display='none';document.getElementById('bottom-nav').style.display='flex';nav('home','nav-home')}else{e.style.display='block';let c=document.querySelector('.card');c.style.animation='shake .3s';setTimeout(()=>c.style.animation='',300)}}
+function switchTarget(t){if(t==='num'){document.getElementById('sw-num').classList.add('active');document.getElementById('sw-grp').classList.remove('active');document.getElementById('target-num').style.display='block';document.getElementById('target-grp').style.display='none'}else{document.getElementById('sw-grp').classList.add('active');document.getElementById('sw-num').classList.remove('active');document.getElementById('target-num').style.display='none';document.getElementById('target-grp').style.display='block'}}
+const listBug=["DELAY X CRASH","FC CLICK","SPAM BOKEP","LOCK CHAT","BULDOZER","BLANK X DELAY","DELAY INVIS","CRASH CLICK HARD","FREEZE X DELAY","COMBO"];let bc=document.getElementById('bug-list');if(bc){listBug.forEach(x=>{let d=document.createElement('div');d.className='dropdown-item';d.innerHTML=`<i class="fas fa-bug"></i> ${x}`;d.onclick=()=>{document.getElementById('selected-bug').innerText=x;document.getElementById('bug-list').classList.remove('active')};bc.appendChild(d)})}
+function toggleDropdown(){document.getElementById('bug-list').classList.toggle('active')}
+</script>
+</body>
+</html>
