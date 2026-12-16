@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b20">
+<title>FIKO BUG PRO V5 — Gojo Edition</title>
+<style>
+:root{--blue:#39aaff;--cyan:#71e6ff;--purple:#a45cff;--bg:#070916;--panel:#10152b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#17265a 0%,#080b1c 48%,#050611 100%);color:#eef5ff;font-family:Arial,sans-serif;min-height:100vh}
+.page{display:none;min-height:100vh;padding:22px 16px 35px;max-width:520px;margin:auto}
+.page.active{display:block}
+.top{text-align:center;padding:22px 0 12px}
+.eyebrow{display:inline-block;padding:9px 15px;border:1px solid #478cff88;border-radius:30px;color:#a8dfff;font-size:10px;letter-spacing:3px;background:#101b3a}
+.brand{font-size:32px;font-weight:900;font-style:italic;letter-spacing:1px;margin:18px 0 5px;text-shadow:0 0 18px #267dff}
+.brand span{color:#b48aff}
+.sub{font-size:11px;letter-spacing:4px;color:#9fb5e8}
+.panel{background:linear-gradient(145deg,#121a36eF,#090e22f2);border:1px solid #448eff88;border-radius:18px;padding:19px;margin:15px 0;box-shadow:0 0 22px #236bff20,inset 0 0 18px #345b9912}
+.panel h2,.panel h3{margin:0 0 12px;font-size:14px;letter-spacing:1.5px}
+.muted{color:#aab8d5;font-size:13px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:#172344;border:1px solid #477dd955;border-radius:12px;text-align:center;padding:13px 4px}
+.stat b{display:block;font-size:16px;margin-top:5px}
+.stat small{display:block;color:#93a9d0;font-size:9px;letter-spacing:1px;margin-top:5px}
+.scan{text-align:center;margin:26px 0}
+.scan h3{letter-spacing:5px;font-size:13px}
+.fingerprint{width:148px;height:148px;margin:25px auto;border-radius:50%;border:2px solid #6bcaff;background:radial-gradient(circle,#1c396d,#0b1530 68%);display:grid;place-items:center;font-size:70px;color:#a6e8ff;box-shadow:0 0 24px #238dff55;cursor:pointer;user-select:none}
+.fingerprint.scanning{animation:pulse .8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 38px #36caff,0 0 75px #6e4dff88;border-color:#d0f7ff}}
+button{border:1px solid #629dff;background:linear-gradient(100deg,#174caa,#5423a0);color:white;border-radius:11px;padding:13px 14px;font-weight:800;letter-spacing:1px;cursor:pointer}
+button:active{transform:scale(.98)}
+.btn-wide{width:100%}
+.btn-ghost{background:#111a33;border-color:#526b9b}
+#scanStatus{color:#8fe7ff;min-height:22px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tool{padding:15px 11px;background:linear-gradient(145deg,#151e3c,#0c1126);border:1px solid #5a69bd88;border-radius:14px;min-height:118px}
+.tool .ico{font-size:25px}
+.tool h3{font-size:12px;letter-spacing:1px;margin:8px 0}
+.tool p{font-size:10px;color:#aab8d5;min-height:25px;margin:0 0 8px}
+.tool button{width:100%;padding:10px;font-size:10px}
+.statusline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#a9c8ff;font-size:12px}
+#log{background:#050914;border:1px solid #263c69;border-radius:10px;padding:12px;min-height:100px;max-height:180px;overflow:auto;color:#8bffc2;font:11px/1.6 monospace;overflow-wrap:anywhere}
+input{width:100%;background:#080e20;border:1px solid #48618e;color:white;padding:12px;border-radius:9px}
+.notice{font-size:10px;color:#8294b8;line-height:1.5;margin-top:12px}
+.footer{text-align:center;color:#7183ac;font-size:10px;letter-spacing:2px;margin-top:22px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<section id="login" class="page active">
+ <div class="top">
+  <div class="eyebrow">✦ INFINITY BIOMETRIC AUTH ✦</div>
+  <div class="brand">FIKO BUG <span>PRO</span></div>
+  <div class="sub">GOJO SATORU • V5 EDITION</div>
+ </div>
+ <div class="panel">
+  <h2>◈ ABOUT THE FIKO SYSTEM</h2>
+  <p class="muted">Advanced Biometric Defense Interface. Gerbang masuk bertema Six Eyes dengan efek energi Infinity.</p>
+  <div class="stats">
+   <div class="stat">✦<b>DEMO</b><small>SCAN MODE</small></div>
+   <div class="stat">◷<b>3 SEC</b><small>SCAN TIME</small></div>
+   <div class="stat">⬡<b>LOCAL</b><small>PROCESSING</small></div>
+  </div>
+ </div>
+ <div class="scan">
+  <h3>BIOMETRIC SCAN</h3>
+  <p class="muted">Sentuh ikon sidik jari untuk simulasi pemindaian</p>
+  <div id="finger" class="fingerprint" role="button" tabindex="0" aria-label="Mulai simulasi scan" onclick="scan()">◎</div>
+  <div id="scanStatus">SYSTEM LOCKED — MENUNGGU SCAN</div>
+  <p class="muted">Ini simulasi visual, bukan pembacaan sidik jari asli.</p>
+  <button class="btn-wide btn-ghost" onclick="cancelScan()">BATALKAN</button>
+ </div>
+ <div class="footer">UNLIMITED • INFINITY • FIKO 2026</div>
+</section>
+
+<section id="dashboard" class="page">
+ <div class="top">
+  <div class="eyebrow">✓ AUTHENTICATION DEMO SUCCESS</div>
+  <div class="brand">FIKO BUG <span>PRO</span></div>
+  <div class="sub">GOJO SATORU • SIMULATOR V5</div>
+ </div>
+ <div class="panel">
+  <h2>✦ BUG SIMULATOR PANEL</h2>
+  <div class="grid">
+   <div class="tool"><div class="ico">⏱</div><h3>DELAY CHAT</h3><p>Simulasi antrean pesan lokal.</p><button onclick="simulate('Delay Chat')">START</button></div>
+   <div class="tool"><div class="ico">❄</div><h3>FREEZER CHAT</h3><p>Efek freeze pada panel demo.</p><button onclick="simulate('Freezer Chat')">START</button></div>
+   <div class="tool"><div class="ico">✧</div><h3>CRASH SIMULATOR</h3><p>Simulasi status crash di panel.</p><button onclick="simulate('Crash Simulator')">START</button></div>
+   <div class="tool"><div class="ico">▣</div><h3>FORCE CLOSE</h3><p>Simulasi status aplikasi tertutup.</p><button onclick="simulate('Force Close Simulator')">START</button></div>
+   <div class="tool"><div class="ico">🧊</div><h3>FREEZE EFFECT</h3><p>Animasi visual pada halaman demo.</p><button onclick="simulate('Freeze Effect')">START</button></div>
+   <div class="tool"><div class="ico">⌁</div><h3>OTP DEMO</h3><p>Kode acak lokal, tanpa SMS.</p><button onclick="generateOtp()">GENERATE</button></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>◈ SYSTEM STATUS</h2>
+  <div class="statusline"><span>Status: <b id="result">READY</b></span><span>Mode: LOCAL DEMO</span></div>
+  <p id="otpResult" class="muted">OTP DEMO: ------</p>
+  <button class="btn-wide btn-ghost" onclick="stopAll()">STOP ALL</button>
+ </div>
+ <div class="panel">
+  <h2>⌁ SYSTEM LOG</h2>
+  <div id="log">[SYSTEM] FIKO BUG PRO V5 LOADED</div>
+  <br>
+  <button class="btn-ghost" onclick="clearLog()">CLEAR LOG</button>
+  <button class="btn-ghost" onclick="logout()">LOGOUT</button>
+ </div>
+ <div class="footer">GOJO SATORU • FIKO BUG PRO © 2026</div>
+</section>
+<script>
+let scanTimer=null, actionTimer=null;
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function addLog(message){const box=document.getElementById('log');box.innerHTML+='\\n&gt; '+message;box.scrollTop=box.scrollHeight}
+function scan(){
+ clearTimeout(scanTimer);
+ const finger=document.getElementById('finger');
+ finger.classList.add('scanning');
+ document.getElementById('scanStatus').textContent='SCANNING INFINITY...';
+ scanTimer=setTimeout(()=>{
+  finger.classList.remove('scanning');
+  document.getElementById('scanStatus').textContent='SIMULASI SCAN BERHASIL';
+  show('dashboard');
+  addLog('BIOMETRIC DEMO SUCCESS — WELCOME');
+ },3000);
+}
+function cancelScan(){clearTimeout(scanTimer);document.getElementById('finger').classList.remove('scanning');document.getElementById('scanStatus').textContent='SCAN DIBATALKAN';}
+function simulate(name){
+ clearTimeout(actionTimer);
+ document.getElementById('result').textContent=name.toUpperCase()+' RUNNING';
+ addLog(name+' — LOCAL SIMULATION STARTED');
+ actionTimer=setTimeout(()=>{
+  document.getElementById('result').textContent='COMPLETED';
+  addLog(name+' — SIMULATION COMPLETED');
+ },2200);
+}
+function generateOtp(){
+ const code=String(Math.floor(100000+Math.random()*900000));
+ document.getElementById('otpResult').textContent='OTP DEMO: '+code;
+ addLog('LOCAL DEMO CODE GENERATED (NO SMS SENT)');
+}
+function stopAll(){clearTimeout(actionTimer);document.getElementById('result').textContent='STOPPED';addLog('ALL LOCAL SIMULATIONS STOPPED');}
+function clearLog(){document.getElementById('log').textContent='[SYSTEM] LOG CLEARED';}
+function logout(){stopAll();show('login');document.getElementById('scanStatus').textContent='SYSTEM LOCKED — MENUNGGU SCAN';}
+</script>
+</body>
+</html>
