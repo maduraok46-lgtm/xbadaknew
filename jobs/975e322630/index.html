@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>REXIU STORE</title>
+<style>
+:root{--bg:#0a0a0a;--card:#1a1a1a;--gold:#d4af37;--gold2:#f5d76e;--muted:#a1a1a1;--white:#fff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--white);padding-bottom:90px}
+header{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:rgba(10,10,10,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(212,175,55,.4)}
+.logo{display:flex;gap:10px;align-items:center}
+.logo img{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.logo b{font-size:19px;line-height:1}.logo b span{font-size:10px;letter-spacing:4px;color:var(--gold);display:block}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;font-weight:800;border:none;padding:9px 16px;border-radius:999px}
+.hero{text-align:center;padding:22px 16px;background:radial-gradient(circle at 50% 0%,rgba(212,175,55,.3),transparent 65%)}
+.hero img{width:200px;border-radius:18px;border:1px solid rgba(212,175,55,.5);box-shadow:0 0 30px rgba(212,175,55,.2)}
+.hero h1{font-size:24px;margin-top:12px}.hero h1 span{color:var(--gold2)}
+.hero p{color:var(--muted);font-size:13px;margin:8px 0 14px}
+.search{display:flex;background:var(--card);padding:5px;border-radius:999px;border:1px solid #2a2a2a;max-width:420px;margin:auto}
+.search input{flex:1;background:transparent;border:none;outline:none;color:#fff;padding:8px 12px}
+.search button{background:var(--gold);border:none;padding:8px 14px;border-radius:999px;font-weight:700}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid #2a2a2a;font-size:13px}
+.cat.active{background:var(--gold);color:#000;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.card{background:var(--card);border:1px solid #262626;border-radius:16px;overflow:hidden}
+.card .thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#111;border-bottom:1px solid rgba(212,175,55,.25)}
+.card .body{padding:11px}.card h3{font-size:14px}.card small{color:var(--muted);font-size:11px}
+.price{color:var(--gold2);font-weight:800;margin:7px 0}
+.card button{width:100%;padding:8px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700}
+/* MODAL ORDER */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;z-index:999}
+.modal.open{display:flex}
+.sheet{background:#161616;width:100%;border-radius:22px 22px 0 0;padding:18px;padding-bottom:30px;border-top:2px solid var(--gold)}
+.sheet h2{font-size:18px}.sheet p{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.sheet label{font-size:12px;color:var(--muted)}.sheet input,.sheet select{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#0f0f0f;color:#fff;margin:6px 0 12px;outline:none}
+.sheet input:focus{border-color:var(--gold)}
+.nominal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.nominal div{padding:11px;border:1px solid #333;border-radius:12px;text-align:center;font-size:13px;cursor:pointer}
+.nominal div.active{background:var(--gold);color:#000;font-weight:800;border-color:var(--gold)}
+.pay{display:flex;gap:8px;margin-bottom:12px}.pay div{flex:1;padding:10px;border:1px solid #333;border-radius:12px;text-align:center;font-size:13px;cursor:pointer}
+.pay div.active{background:var(--gold);color:#000;font-weight:800}
+.btn-full{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));font-weight:800;font-size:15px}
+.chibi{position:fixed;right:14px;bottom:90px;z-index:98;text-align:center}
+.chibi img{width:72px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.chibi span{display:block;background:#fff;color:#000;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-top:-6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#111;border-top:1px solid #262626;padding:12px 0 16px;z-index:99}
+nav a{color:var(--muted);text-decoration:none;font-size:12px;text-align:center}
+nav a.active{color:var(--gold);font-weight:800}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><img src="logo-rexiu.jpg"><b>REXIU<span>STORE</span></b></div>
+  <button class="btn-gold" onclick="alert('Login dulu ya bos!')">Login</button>
+</header>
+
+<section class="hero">
+  <img src="logo-rexiu.jpg">
+  <h1>Top Up Game <span>Paling Cool</span></h1>
+  <p>ML • FF • PUBG • Valorant • Proses Kilat, Harga Sultan</p>
+  <div class="search"><input id="cari" placeholder="Cari game / diamond..." oninput="filterGame()"><button>Cari</button></div>
+</section>
+
+<div class="cats" id="cats">
+  <div class="cat active" onclick="setCat(this,'all')">🔥 Semua</div>
+  <div class="cat" onclick="setCat(this,'ml')">Mobile Legends</div>
+  <div class="cat" onclick="setCat(this,'ff')">Free Fire</div>
+  <div class="cat" onclick="setCat(this,'pubg')">PUBG</div>
+  <div class="cat" onclick="setCat(this,'val')">Valorant</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="chibi" onclick="openWA()"><img src="chibi-sheeeshh.png"><span>sheeeshh!</span></div>
+
+<nav>
+  <a class="active" href="#">🏠<br>Home</a>
+  <a href="#" onclick="alert('Fitur Pesanan coming soon!')">🧾<br>Pesanan</a>
+  <a href="#" onclick="openWA()">💬<br>CS</a>
+  <a href="#">👤<br>Akun</a>
+</nav>
+
+<!-- SHEET ORDER -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2 id="mTitle">Mobile Legends</h2>
+    <p id="mDesc">Top up via ID, proses 1-5 menit</p>
+    <label>USER ID + ZONE ID</label>
+    <input id="userId" placeholder="Contoh: 12345678 (1234)">
+    <label>PILIH NOMINAL</label>
+    <div class="nominal" id="nominal"></div>
+    <label>PEMBAYARAN</label>
+    <div class="pay" id="pay">
+      <div class="active" onclick="setPay(this)">QRIS</div>
+      <div onclick="setPay(this)">DANA</div>
+      <div onclick="setPay(this)">OVO</div>
+    </div>
+    <button class="btn-full" onclick="checkout()">Checkout via WhatsApp →</button>
+    <p style="text-align:center;margin-top:10px;cursor:pointer" onclick="closeModal()">Batal</p>
+  </div>
+</div>
+
+<script>
+const WA_NUMBER = "6281234567890"; // <-- GANTI NOMOR WA LU
+const games = [
+  {id:'ml', name:'Mobile Legends', icon:'💎', cat:'ml', items:[{n:'86 Diamond',p:19500},{n:'172 Diamond',p:38500},{n:'257 Diamond',p:57500},{n:'515 Diamond',p:115000}]},
+  {id:'ff', name:'Free Fire', icon:'🔥', cat:'ff', items:[{n:'100 Diamond',p:14000},{n:'310 Diamond',p:43000},{n:'520 Diamond',p:71000}]},
+  {id:'pubg', name:'PUBG Mobile', icon:'🎯', cat:'pubg', items:[{n:'60 UC',p:15900},{n:'325 UC',p:79000},{n:'660 UC',p:158000}]},
+  {id:'val', name:'Valorant', icon:'⚡', cat:'val', items:[{n:'475 VP',p:49000},{n:'1000 VP',p:98000},{n:'2050 VP',p:196000}]},
+];
+let curGame=null, curItem=null, curCat='all', curPay='QRIS';
+
+function render(){
+  const q = document.getElementById('cari').value.toLowerCase();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  games.filter(g => (curCat==='all'||g.cat===curCat) && g.name.toLowerCase().includes(q)).forEach(g=>{
+    grid.innerHTML += `<div class="card"><div class="thumb">${g.icon}</div><div class="body"><h3>${g.name}</h3><small>Mulai dari</small><div class="price">Rp ${g.items[0].p.toLocaleString('id-ID')}</div><button onclick="openOrder('${g.id}')">Beli Sekarang</button></div></div>`;
+  });
+}
+function setCat(el,cat){document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');curCat=cat;render();}
+function filterGame(){render();}
+function openOrder(id){
+  curGame = games.find(g=>g.id===id); curItem = curGame.items[0];
+  document.getElementById('mTitle').innerText = curGame.name;
+  document.getElementById('nominal').innerHTML = curGame.items.map((it,i)=>`<div class="${i===0?'active':''}" onclick="setNominal(this,${i})">${it.n}<br><b>Rp ${it.p.toLocaleString('id-ID')}</b></div>`).join('');
+  document.getElementById('modal').classList.add('open');
+}
+function setNominal(el,i){document.querySelectorAll('.nominal div').forEach(d=>d.classList.remove('active'));el.classList.add('active');curItem=curGame.items[i];}
+function setPay(el){document.querySelectorAll('.pay div').forEach(d=>d.classList.remove('active'));el.classList.add('active');curPay=el.innerText;}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function checkout(){
+  const uid = document.getElementById('userId').value;
+  if(!uid){alert('Isi User ID dulu bos!');return;}
+  const pesan = `Halo REXIU STORE! Saya mau order:%0A%0AGame: ${curGame.name}%0ANominal: ${curItem.n} - Rp ${curItem.p.toLocaleString('id-ID')}%0AID: ${uid}%0APembayaran: ${curPay}%0A%0AMohon diproses ya!`;
+  window.open(`https://wa.me/${WA_NUMBER}?text=${pesan}`,'_blank');
+}
+function openWA(){window.open(`https://wa.me/${WA_NUMBER}?text=Halo%20REXIU%20STORE!%20Mau%20tanya%20top%20up`,'_blank');}
+render();
+</script>
+</body>
+</html>
