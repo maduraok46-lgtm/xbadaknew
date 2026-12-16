@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naval Clash — ZAY</title>
+<style>
+:root{--bg:#071522;--panel:#10283a;--line:#23516b;--cyan:#35d9ee;--gold:#ffd166;--txt:#eaf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#12344b,#06111d 65%);color:var(--txt);font-family:system-ui,Arial;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:18px}.brand{font-weight:900;font-size:clamp(25px,5vw,42px);letter-spacing:2px;color:var(--cyan);text-shadow:0 0 18px #1abdd5}.sub{color:#9fc2d3;margin-top:-5px}
+.panel{background:#0d2232eF;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #0005}
+input,button{font:inherit;border-radius:10px;padding:11px 13px;border:1px solid #32627b;background:#071a28;color:var(--txt)}
+button{background:linear-gradient(135deg,#087d9c,#145b83);border:0;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:130px}.hidden{display:none!important}
+.status{color:#9fc2d3;font-size:14px}.arena{display:grid;grid-template-columns:1fr 1fr;gap:12px}.board{width:100%;aspect-ratio:1;background-color:#0b3548;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:10% 10%;border:2px solid #2c7990;border-radius:12px;position:relative;overflow:hidden}
+.ship{position:absolute;width:9%;height:9%;display:grid;place-items:center;font-size:clamp(15px,3vw,27px);filter:drop-shadow(0 2px 3px #000)}
+.bullet{position:absolute;font-size:20px;transform:translate(-50%,-50%);pointer-events:none}.hit{position:absolute;transform:translate(-50%,-50%);font-size:23px}
+.boardlabel{display:flex;justify-content:space-between;margin-bottom:6px;font-weight:800}.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+small{color:#9fc2d3}.log{height:95px;overflow:auto;background:#061724;border-radius:9px;padding:9px;font-size:13px;color:#b9dce9}
+@media(max-width:620px){.arena{grid-template-columns:1fr}.wrap{padding:12px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="brand">⚓ NAVAL CLASH</div><div class="sub">Pertempuran kapal arcade • Versi browser</div></header>
+<section class="panel" id="login">
+<h2>Masuk ke markas</h2><p class="status">Buat nama kapten untuk mulai bermain. Akun demo disimpan di perangkat ini.</p>
+<div class="row"><input id="name" maxlength="16" placeholder="Nama kapten"><button id="loginBtn">MASUK</button></div>
+</section>
+<main id="game" class="hidden">
+<section class="panel">
+<div class="row" style="justify-content:space-between"><div><b id="welcome">Kapten</b><div class="status" id="connection">Mode latihan tersedia</div></div><button id="logout" style="background:#69404a">Keluar</button></div>
+<hr style="border-color:#23475b">
+<h3>⚔️ Pilih mode pertempuran</h3>
+<div class="row"><button id="botBtn">Lawan Bot</button><input id="room" maxlength="20" placeholder="Kode room"><button id="hostBtn">Buat Room</button><button id="joinBtn">Gabung Room</button></div>
+<p class="status">Mode online memakai koneksi peer-to-peer. Kedua pemain perlu membuka halaman ini dan memakai kode room yang sama. Koneksi internet dan layanan sinyal PeerJS diperlukan.</p>
+</section>
+<section class="panel">
+<div class="row" style="justify-content:space-between"><h3 id="modeTitle">Siap berlayar?</h3><b id="score">Skor 0 - 0</b></div>
+<div class="arena">
+<div><div class="boardlabel"><span>🚢 Kapalmu</span><span id="hpMe">❤️❤️❤️</span></div><div class="board" id="myBoard"></div></div>
+<div><div class="boardlabel"><span>🎯 Area lawan</span><span id="hpEnemy">❤️❤️❤️</span></div><div class="board" id="enemyBoard"></div></div>
+</div>
+<div class="controls"><button id="left">◀</button><button id="up">▲</button><button id="down">▼</button><button id="right">▶</button><button id="fire">TEMBAK 🚀</button><button id="restart" style="background:#6c5a24">Mulai ulang</button></div>
+<p class="status" id="hint">Gerakkan kapalmu lalu tekan TEMBAK. Arahkan tembakan ke posisi lawan!</p>
+<div class="log" id="log">Log pertempuran akan muncul di sini.</div>
+</section>
+</main>
+</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let player='',peer=null,conn=null,isHost=false,online=false,mode='none',turn=true;
+let me={x:2,y:5,hp:3},enemy={x:7,y:5,hp:3},scoreMe=0,scoreEnemy=0,shots=[];
+function log(t){$('log').innerHTML=t+'<br>'+ $('log').innerHTML}
+function enter(){let n=$('name').value.trim();if(!n){alert('Isi nama kapten dulu.');return}player=n;localStorage.setItem('navalCaptain',n);$('login').classList.add('hidden');$('game').classList.remove('hidden');$('welcome').textContent='Kapten '+player;draw()}
+$('loginBtn').onclick=enter;
+$('name').value=localStorage.getItem('navalCaptain')||'';
+if($('name').value){player=$('name').value;$('login').classList.add('hidden');$('game').classList.remove('hidden');$('welcome').textContent='Kapten '+player}
+$('logout').onclick=()=>{if(peer)peer.destroy();peer=null;conn=null;online=false;$('game').classList.add('hidden');$('login').classList.remove('hidden')};
+function reset(){me={x:2,y:5,hp:3};enemy={x:7,y:5,hp:3};shots=[];turn=true;draw();$('hint').textContent='Gerakkan kapalmu lalu tekan TEMBAK.'}
+function draw(){['myBoard','enemyBoard'].forEach(id=>$(id).innerHTML='');place($('myBoard'),me,'🚢');if(mode==='bot'||online)place($('enemyBoard'),enemy,'👾');shots.forEach(s=>{let e=document.createElement('div');e.className='hit';e.textContent=s.hit?'💥':'✦';e.style.left=(s.x*10+5)+'%';e.style.top=(s.y*10+5)+'%';(s.side==='me'?$('enemyBoard'):$('myBoard')).append(e)});$('hpMe').textContent='❤️'.repeat(me.hp);$('hpEnemy').textContent='❤️'.repeat(enemy.hp);$('score').textContent=`Skor ${scoreMe} - ${scoreEnemy}`}
+function place(board,p,emoji){let e=document.createElement('div');e.className='ship';e.textContent=emoji;e.style.left=(p.x*10+.5)+'%';e.style.top=(p.y*10+.5)+'%';board.append(e)}
+function send(data){if(conn&&conn.open)conn.send(data)}
+function move(dx,dy){if(mode==='none'||!turn)return;me.x=Math.max(0,Math.min(9,me.x+dx));me.y=Math.max(0,Math.min(9,me.y+dy));send({type:'move',x:me.x,y:me.y});draw()}
+$('left').onclick=()=>move(-1,0);$('right').onclick=()=>move(1,0);$('up').onclick=()=>move(0,-1);$('down').onclick=()=>move(0,1);
+function fire(){if(mode==='none'||!turn)return;let hit=Math.abs(me.x-enemy.x)<=1&&Math.abs(me.y-enemy.y)<=1;shots.push({x:me.x,y:me.y,hit,side:'me'});if(hit){enemy.hp--;log('🎯 Tembakan mengenai kapal lawan!')}else log('💦 Tembakan meleset.');send({type:'shot',x:me.x,y:me.y,hit});turn=false;draw();if(enemy.hp<=0){scoreMe++;log('🏆 Kamu memenangkan ronde!');$('hint').textContent='Kemenangan! Mulai ulang untuk ronde baru.';send({type:'round',winner:'them'});return}if(mode==='bot')setTimeout(botTurn,650);else $('hint').textContent='Menunggu giliran lawan...'}
+$('fire').onclick=fire;
+function botTurn(){if(mode!=='bot')return;enemy.x=Math.max(0,Math.min(9,me.x+(Math.random()>.5?1:-1)));enemy.y=Math.max(0,Math.min(9,me.y+(Math.random()>.5?1:-1)));let hit=Math.abs(enemy.x-me.x)<=1&&Math.abs(enemy.y-me.y)<=1;shots.push({x:enemy.x,y:enemy.y,hit,side:'enemy'});if(hit){me.hp--;log('💥 Bot mengenai kapalmu!')}else log('Bot meleset.');draw();turn=true;if(me.hp<=0){scoreEnemy++;$('hint').textContent='Bot memenangkan ronde. Tekan mulai ulang.';log('Kapalmu kalah dalam ronde ini.')}else $('hint').textContent='Giliranmu!'}
+$('botBtn').onclick=()=>{disconnect();mode='bot';$('modeTitle').textContent='⚔️ Pertempuran melawan Bot';$('connection').textContent='Mode latihan aktif';reset();log('Pertempuran melawan bot dimulai.')};
+function disconnect(){if(peer){peer.destroy();peer=null}conn=null;online=false}
+function setupConn(c){conn=c;online=true;mode='online';$('modeTitle').textContent='🌐 Pertempuran online';$('connection').textContent='Terhubung dengan pemain lain';reset();c.on('data',d=>{if(d.type==='move'){enemy.x=d.x;enemy.y=d.y;draw()}if(d.type==='shot'){shots.push({x:d.x,y:d.y,hit:d.hit,side:'enemy'});if(d.hit)me.hp--;turn=true;draw();$('hint').textContent='Lawan menembak. Giliranmu!';if(me.hp<=0){scoreEnemy++;log('Kapalmu kalah dalam ronde ini.')}}if(d.type==='round'){scoreEnemy++;log('Lawan memenangkan ronde.')} });c.on('close',()=>{$('connection').textContent='Koneksi terputus';online=false;mode='none'});log('Koneksi online berhasil.')}
+$('hostBtn').onclick=()=>{disconnect();let room=$('room').value.trim();if(!room){alert('Masukkan kode room.');return}isHost=true;peer=new Peer('naval-'+room);$('connection').textContent='Membuat room...';peer.on('open',()=>{$('connection').textContent='Room siap: '+room+' — tunggu pemain bergabung';$('hint').textContent='Bagikan kode room kepada teman.'});peer.on('connection',c=>{c.on('open',()=>setupConn(c))});peer.on('error',e=>{$('connection').textContent='Gagal: '+e.type;log('Tidak dapat membuat room.')})};
+$('joinBtn').onclick=()=>{disconnect();let room=$('room').value.trim();if(!room){alert('Masukkan kode room.');return}peer=new Peer();$('connection').textContent='Menghubungkan...';peer.on('open',()=>{let c=peer.connect('naval-'+room);c.on('open',()=>setupConn(c));c.on('error',()=>{$('connection').textContent='Gagal menghubungkan. Periksa kode room.'})});peer.on('error',e=>{$('connection').textContent='Gagal: '+e.type})};
+$('restart').onclick=()=>{reset();send({type:'reset'})};
+</script></body></html>
