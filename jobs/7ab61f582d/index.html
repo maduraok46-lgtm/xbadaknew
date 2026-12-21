@@ -1,0 +1,1629 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><!-- ... existing code ... -->
+        // ==========================================
+        // D. TEKSTUR PROSEDURAL & ENGINE 3D THREE.JS
+        // ==========================================
+        let scene, camera, renderer;
+        let hemiLight, dirLight, ambientLight;
+        let skyDome = null;
+        let starField = null;
+        let modalScene, modalCamera, modalRenderer, modalCharMesh;
+        let gameState = 'AUTH';
+        let selectedGameId = 'racing';
+        let isNightMode = false;
+        let cameraAngleMode = 0;
+
+        let lobbyCharacterGroup = null;
+        let lobbyPoseMode = 0; // 0: Santai, 1: Jalan, 2: Joget
+        let lobbyZoomClose = false;
+        let lobbyRotY = 0.25;
+        let isDraggingLobby = false;
+        let prevMouseX = 0;
+
+        let arenaGroup = new THREE.Group();
+        let fxGroup = new THREE.Group();
+        let players = [];
+        let collectibles = [];
+        let projectiles = [];
+        let zombies = [];
+        let placedBlocks = [];
+        let particles = [];
+        let selectedBlockIdx = 0;
+        let soccerBall = null;
+        let crownObject = null;
+        let crownHolderIndex = -1;
+        let lavaMesh = null;
+        let obbySpinners = [];
+
+        let clock = new THREE.Clock();
+        let matchTimeRemaining = 90;
+        let timerInterval = null;
+        let keys = {};
+        let joyVector = { x: 0, y: 0 };
+        let camLookTarget = new THREE.Vector3(0, 1.5, 0);
+
+        const PROCEDURAL_TEXTURES = {};
+
+        const BOT_PROFILES = [
+            { name: 'Rafa_Pro', shirtStyle: 'armor', shirtColor: '#ef4444', pantsColor: '#0f172a', skinColor: '#ffdbac', hat: 'crown', accessory: 'cape' },
+            { name: 'Siska_Gamer', shirtStyle: 'jersey', shirtColor: '#ec4899', pantsColor: '#1d4ed8', skinColor: '#f1c27d', hat: 'bunny', accessory: 'wings' },
+            { name: 'Bima_Cyber', shirtStyle: 'racer', shirtColor: '#10b981', pantsColor: '#1e293b', skinColor: '#e0ac69', hat: 'visor', accessory: 'jetpack' }
+        ];
+
+        function createCanvasTexture(drawFn, width = 512, height = 512, repeatX = 1, repeatY = 1) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            drawFn(ctx, width, height);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(repeatX, repeatY);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function initProceduralTextures() {
+            PROCEDURAL_TEXTURES.grass = createCanvasTexture((ctx, w, h) => {
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 3200; i++) {
+                    const x = Math.random() * w;
+                    const y = Math.random() * h;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(74, 222, 128, 0.22)' : 'rgba(20, 83, 45, 0.35)';
+                    ctx.fillRect(x, y, 3, 7);
+                }
+            }, 512, 512, 12, 12);
+
+            PROCEDURAL_TEXTURES.asphalt = createCanvasTexture((ctx, w, h) => {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 4000; i++) {
+                    const v = 28 + Math.floor(Math.random() * 28);
+                    ctx.fillStyle = `rgba(${v},${v + 8},${v + 18},0.45)`;
+                    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+                }
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([28, 22]);
+                ctx.beginPath();
+                ctx.moveTo(w / 2, 0);
+                ctx.lineTo(w / 2, h);
+                ctx.stroke();
+            }, 512, 512, 16, 1);
+
+            PROCEDURAL_TEXTURES.soccerPitch = createCanvasTexture((ctx, w, h) => {
+                const stripes = 10;
+                const sh = h / stripes;
+                for (let i = 0; i < stripes; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
+                    ctx.fillRect(0, i * sh, w, sh);
+                }
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(24, 24, w - 48, h - 48);
+                ctx.beginPath();
+                ctx.moveTo(24, h / 2);
+                ctx.lineTo(w - 24, h / 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(w / 2, h / 2, 72, 0, Math.PI * 2);
+                ctx.stroke();
+            }, 512, 512, 1, 1);
+
+            PROCEDURAL_TEXTURES.lava = createCanvasTexture((ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#991b1b');
+                grad.addColorStop(0.5, '#ea580c');
+                grad.addColorStop(1, '#facc15');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+                ctx.lineWidth = 5;
+                for (let i = 0; i < 18; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, (i / 18) * h);
+                    ctx.bezierCurveTo(w * 0.33, (i / 18) * h - 22, w * 0.66, (i / 18) * h + 22, w, (i / 18) * h);
+                    ctx.stroke();
+                }
+            }, 512, 512, 6, 6);
+
+            PROCEDURAL_TEXTURES.voxelTile = createCanvasTexture((ctx, w, h) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 900; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)';
+                    ctx.fillRect(Math.random() * w, Math.random() * h, 16, 16);
+                }
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(7, 7, w - 14, h - 14);
+            }, 256, 256, 1, 1);
+
+            PROCEDURAL_TEXTURES.skyDome = createCanvasTexture((ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0.0, '#0284c7');
+                grad.addColorStop(0.45, '#38bdf8');
+                grad.addColorStop(0.75, '#bae6fd');
+                grad.addColorStop(1.0, '#e0f2fe');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            }, 64, 512, 1, 1);
+        }
+
+        function createSkyAndStars() {
+            const skyGeo = new THREE.SphereGeometry(280, 32, 24);
+            const skyMat = new THREE.MeshBasicMaterial({
+                map: PROCEDURAL_TEXTURES.skyDome,
+                side: THREE.BackSide,
+                depthWrite: false
+            });
+            skyDome = new THREE.Mesh(skyGeo, skyMat);
+            scene.add(skyDome);
+
+            const starCount = 700;
+            const starPositions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random() * 0.85 + 0.1);
+                const r = 240;
+                starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPositions[i * 3 + 1] = r * Math.cos(phi);
+                starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            const starMat = new THREE.PointsMaterial({ color: '#ffffff', size: 1.6, transparent: true, opacity: 0.0 });
+            starField = new THREE.Points(starGeo, starMat);
+            scene.add(starField);
+        }
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            initProceduralTextures();
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color('#38bdf8');
+            scene.fog = new THREE.FogExp2('#7dd3fc', 0.0065);
+
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 600);
+            camera.position.set(0, 2.3, 5.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            container.appendChild(renderer.domElement);
+
+            hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.72);
+            scene.add(hemiLight);
+
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+            ambientLight.name = 'ambientLight';
+            scene.add(ambientLight);
+
+            dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            dirLight.name = 'dirLight';
+            dirLight.position.set(24, 42, 24);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 140;
+            const d = 42;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+            scene.add(dirLight.target);
+
+            createSkyAndStars();
+            scene.add(arenaGroup);
+            scene.add(fxGroup);
+
+            setupLobbyPreview();
+            initModal3DPreview();
+
+            window.addEventListener('resize', onWindowResize);
+            setupLobbyDragControls();
+            setupKeyboardAndTouchControls();
+            animate();
+        }
+
+        function updateShadowRig(focusPos) {
+            if (!dirLight) return;
+            const tx = focusPos ? focusPos.x : 0;
+            const ty = focusPos ? focusPos.y : 0;
+            const tz = focusPos ? focusPos.z : 0;
+            dirLight.target.position.set(tx, ty, tz);
+            dirLight.position.set(tx + 22, ty + 38, tz + 20);
+        }
+
+        function spawnBurstParticles(pos, colorHex, count = 12, speed = 7) {
+            const geo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            for (let i = 0; i < count; i++) {
+                const p = new THREE.Mesh(geo, mat);
+                p.position.copy(pos);
+                const angle = Math.random() * Math.PI * 2;
+                const spd = (0.4 + Math.random() * 0.8) * speed;
+                p.userData = {
+                    vx: Math.cos(angle) * spd,
+                    vy: 3 + Math.random() * speed,
+                    vz: Math.sin(angle) * spd,
+                    life: 0.45 + Math.random() * 0.3
+                };
+                fxGroup.add(p);
+                particles.push(p);
+            }
+        }
+
+        // Inisialisasi Viewport 3D Mini di dalam Modal Ganti Pakaian (Saat di dalam game)
+        function initModal3DPreview() {
+            const box = document.getElementById('modal-3d-preview-container');
+            modalScene = new THREE.Scene();
+            modalScene.background = new THREE.Color('#0f172a');
+
+            modalCamera = new THREE.PerspectiveCamera(45, 1.3, 0.1, 100);
+            modalCamera.position.set(0, 1.9, 4.4);
+            modalCamera.lookAt(0, 1.5, 0);
+
+            modalRenderer = new THREE.WebGLRenderer({ antialias: true });
+            modalRenderer.setSize(280, 240);
+            modalRenderer.shadowMap.enabled = true;
+            box.appendChild(modalRenderer.domElement);
+
+            const hemi = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.85);
+            const dir = new THREE.DirectionalLight(0xffffff, 0.95);
+            dir.position.set(5, 10, 7);
+            dir.castShadow = true;
+            modalScene.add(hemi, dir);
+
+            const ped = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.3, 1.5, 0.25, 24),
+                new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4, metalness: 0.5 })
+            );
+            ped.position.y = -0.12;
+            ped.receiveShadow = true;
+            modalScene.add(ped);
+
+            let modalDrag = false, modalPrevX = 0;
+            box.addEventListener('mousedown', (e) => { modalDrag = true; modalPrevX = e.clientX; });
+            window.addEventListener('mousemove', (e) => {
+                if (modalDrag && modalCharMesh) {
+                    modalCharMesh.rotation.y += (e.clientX - modalPrevX) * 0.02;
+                    modalPrevX = e.clientX;
+                }
+            });
+            window.addEventListener('mouseup', () => { modalDrag = false; });
+            box.addEventListener('touchstart', (e) => { modalDrag = true; modalPrevX = e.touches[0].clientX; });
+            box.addEventListener('touchmove', (e) => {
+                if (modalDrag && modalCharMesh) {
+                    modalCharMesh.rotation.y += (e.touches[0].clientX - modalPrevX) * 0.02;
+                    modalPrevX = e.touches[0].clientX;
+                }
+            });
+            box.addEventListener('touchend', () => { modalDrag = false; });
+        }
+
+        function rebuildModalCharacter() {
+            if (!modalScene) return;
+            const oldRot = modalCharMesh ? modalCharMesh.rotation.y : 0.3;
+            if (modalCharMesh) modalScene.remove(modalCharMesh);
+            modalCharMesh = createCharacterMesh(playerOutfit);
+            modalCharMesh.rotation.y = oldRot;
+            modalScene.add(modalCharMesh);
+        }
+
+        // Pembuat Model Karakter 3D Modular (Baju, Zirah, Topi, Aksesoris)
+        function createCharacterMesh(outfit) {
+            const group = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({ color: outfit.skinColor || '#ffdbac', roughness: 0.48, metalness: 0.05 });
+            const shirtMat = new THREE.MeshStandardMaterial({
+                color: outfit.shirtColor,
+                roughness: outfit.shirtStyle === 'armor' ? 0.22 : 0.46,
+                metalness: outfit.shirtStyle === 'armor' ? 0.72 : 0.12
+            });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: outfit.pantsColor, roughness: 0.58, metalness: 0.1 });
+            const shoeMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.25 });
+            const accentMat = new THREE.MeshStandardMaterial({
+                color: '#38bdf8',
+                emissive: '#0284c7',
+                emissiveIntensity: 0.35,
+                roughness: 0.3
+            });
+
+            // Badan & Sabuk
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.56), shirtMat);
+            torso.position.y = 1.35;
+            torso.castShadow = true;
+            torso.receiveShadow = true;
+            group.add(torso);
+
+            const belt = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.16, 0.59), shoeMat);
+            belt.position.y = 0.85;
+            belt.castShadow = true;
+            group.add(belt);
+
+            // Detail Gaya Baju
+            if (outfit.shirtStyle === 'armor') {
+                const chestPlate = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.08, 0.65, 0.64),
+                    new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.18 })
+                );
+                chestPlate.position.y = 1.5;
+                chestPlate.castShadow = true;
+                const coreGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), accentMat);
+                coreGem.position.set(0, 1.52, 0.34);
+                group.add(chestPlate, coreGem);
+            } else if (outfit.shirtStyle === 'racer') {
+                const stripe = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.28, 1.11, 0.58),
+                    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 })
+                );
+                stripe.position.y = 1.35;
+                group.add(stripe);
+            } else if (outfit.shirtStyle === 'jersey') {
+                const collar = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.02, 0.2, 0.58),
+                    new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.35 })
+                );
+                collar.position.y = 1.82;
+                group.add(collar);
+            }
+
+            // Kepala + Telinga
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), skinMat);
+            head.position.y = 2.4;
+            head.castShadow = true;
+            head.receiveShadow = true;
+            group.add(head);
+
+            const earL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.22), skinMat);
+            earL.position.set(-0.46, 2.4, 0);
+            const earR = earL.clone();
+            earR.position.x = 0.46;
+            group.add(earL, earR);
+
+            // Mata & Senyum
+            const eyeMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
+            const eyeShine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+            const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.17, 0.05), eyeMat);
+            leftEye.position.set(-0.2, 2.46, 0.43);
+            const leftShine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.06), eyeShine);
+            leftShine.position.set(-0.18, 2.5, 0.44);
+
+            const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.17, 0.05), eyeMat);
+            rightEye.position.set(0.2, 2.46, 0.43);
+            const rightShine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.06), eyeShine);
+            rightShine.position.set(0.22, 2.5, 0.44);
+
+            const smile = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.05), eyeMat);
+            smile.position.set(0, 2.22, 0.43);
+            group.add(leftEye, leftShine, rightEye, rightShine, smile);
+
+            // Lengan Kiri & Kanan
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.68, 1.8, 0);
+            const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, 0.35), shirtMat);
+            lSleeve.position.y = -0.18;
+            lSleeve.castShadow = true;
+            const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.52, 0.3), skinMat);
+            lHand.position.y = -0.58;
+            lHand.castShadow = true;
+            leftArm.add(lSleeve, lHand);
+            group.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.68, 1.8, 0);
+            const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, 0.35), shirtMat);
+            rSleeve.position.y = -0.18;
+            rSleeve.castShadow = true;
+            const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.52, 0.3), skinMat);
+            rHand.position.y = -0.58;
+            rHand.castShadow = true;
+            rightArm.add(rSleeve, rHand);
+            group.add(rightArm);
+
+            // Kaki Kiri & Kanan
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.27, 0.8, 0);
+            const lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.72, 0.45), pantsMat);
+            lLegMesh.position.y = -0.35;
+            lLegMesh.castShadow = true;
+            const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.56), shoeMat);
+            lShoe.position.set(0, -0.7, 0.05);
+            lShoe.castShadow = true;
+            leftLeg.add(lLegMesh, lShoe);
+            group.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.27, 0.8, 0);
+            const rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.72, 0.45), pantsMat);
+            rLegMesh.position.y = -0.35;
+            rLegMesh.castShadow = true;
+            const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.56), shoeMat);
+            rShoe.position.set(0, -0.7, 0.05);
+            rShoe.castShadow = true;
+            rightLeg.add(rLegMesh, rShoe);
+            group.add(rightLeg);
+
+            // TOPI & HELM
+            if (outfit.hat === 'crown') {
+                const crown = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.48, 0.42, 0.35, 8),
+                    new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#b45309', emissiveIntensity: 0.25, metalness: 0.8, roughness: 0.18 })
+                );
+                crown.position.y = 2.98;
+                crown.castShadow = true;
+                group.add(crown);
+            } else if (outfit.hat === 'visor') {
+                const visor = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.96, 0.96, 0.96),
+                    new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.3, transparent: true, opacity: 0.72, roughness: 0.15 })
+                );
+                visor.position.y = 2.42;
+                group.add(visor);
+            } else if (outfit.hat === 'cap') {
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.9), new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.45 }));
+                cap.position.y = 2.9;
+                cap.castShadow = true;
+                const brim = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.48), new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.45 }));
+                brim.position.set(0, 2.8, 0.54);
+                group.add(cap, brim);
+            } else if (outfit.hat === 'racer') {
+                const helm = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.94, 0.96), new THREE.MeshStandardMaterial({ color: outfit.shirtColor, roughness: 0.25, metalness: 0.4 }));
+                helm.position.y = 2.45;
+                helm.castShadow = true;
+                const glass = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.32, 0.12), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.9, roughness: 0.1 }));
+                glass.position.set(0, 2.48, 0.46);
+                group.add(helm, glass);
+            } else if (outfit.hat === 'bunny') {
+                const earMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 });
+                const innerMat = new THREE.MeshStandardMaterial({ color: '#f472b6', roughness: 0.5 });
+                const earLGroup = new THREE.Group();
+                earLGroup.position.set(-0.22, 2.82, 0);
+                const eL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.16), earMat);
+                eL.position.y = 0.32;
+                eL.castShadow = true;
+                const iL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.18), innerMat);
+                iL.position.y = 0.32;
+                earLGroup.add(eL, iL);
+
+                const earRGroup = new THREE.Group();
+                earRGroup.position.set(0.22, 2.82, 0);
+                const eR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.16), earMat);
+                eR.position.y = 0.32;
+                eR.castShadow = true;
+                const iR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.18), innerMat);
+                iR.position.y = 0.32;
+                earRGroup.add(eR, iR);
+
+                group.add(earLGroup, earRGroup);
+            }
+
+            // AKSESORIS GAYA
+            if (outfit.accessory === 'cape') {
+                const cape = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.08), new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.55 }));
+                cape.position.set(0, 1.25, -0.34);
+                cape.rotation.x = 0.15;
+                cape.castShadow = true;
+                group.add(cape);
+            } else if (outfit.accessory === 'jetpack') {
+                const jetMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.75, roughness: 0.25 });
+                const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 12), jetMat);
+                t1.position.set(-0.22, 1.4, -0.42);
+                t1.castShadow = true;
+                const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 12), jetMat);
+                t2.position.set(0.22, 1.4, -0.42);
+                t2.castShadow = true;
+                const fire1 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.35, 8), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
+                fire1.position.set(-0.22, 0.85, -0.42);
+                fire1.rotation.x = Math.PI;
+                const fire2 = fire1.clone();
+                fire2.position.x = 0.22;
+                group.add(t1, t2, fire1, fire2);
+            } else if (outfit.accessory === 'wings') {
+                const wingMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', emissive: '#38bdf8', emissiveIntensity: 0.35, roughness: 0.3 });
+                const wL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.08), wingMat);
+                wL.position.set(-0.78, 1.55, -0.35);
+                wL.rotation.y = 0.35;
+                wL.castShadow = true;
+                const wR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.08), wingMat);
+                wR.position.set(0.78, 1.55, -0.35);
+                wR.rotation.y = -0.35;
+                wR.castShadow = true;
+                group.add(wL, wR);
+            } else if (outfit.accessory === 'glasses') {
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.22, 0.12), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.85, roughness: 0.15 }));
+                frame.position.set(0, 2.46, 0.44);
+                group.add(frame);
+            } else if (outfit.accessory === 'sword') {
+                const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.7, roughness: 0.3 }));
+                hilt.position.set(0.18, 1.05, -0.38);
+                hilt.rotation.z = -0.55;
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 0.06), new THREE.MeshStandardMaterial({ color: '#e2e8f0', emissive: '#94a3b8', emissiveIntensity: 0.2, metalness: 0.9, roughness: 0.15 }));
+                blade.position.set(-0.18, 1.65, -0.38);
+                blade.rotation.z = -0.55;
+                blade.castShadow = true;
+                group.add(hilt, blade);
+            }
+
+            group.userData = { leftArm, rightArm, leftLeg, rightLeg, head };
+            return group;
+        }
+
+        // Pembuat Mobil Kart 3D (Khusus Mode Balap Mobil 3D)
+        function createKartMesh(outfit) {
+            const kart = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: outfit.shirtColor, metalness: 0.45, roughness: 0.25 });
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 3.4), bodyMat);
+            chassis.position.y = 0.55;
+            chassis.castShadow = true;
+            chassis.receiveShadow = true;
+            kart.add(chassis);
+
+            const nose = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 0.7), bodyMat);
+            nose.position.set(0, 0.48, 1.85);
+            nose.castShadow = true;
+            kart.add(nose);
+
+            const headlightMat = new THREE.MeshStandardMaterial({ color: '#fef08a', emissive: '#fde047', emissiveIntensity: 0.8 });
+            const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.1), headlightMat);
+            hlL.position.set(-0.55, 0.55, 2.21);
+            const hlR = hlL.clone();
+            hlR.position.x = 0.55;
+            kart.add(hlL, hlR);
+
+            const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.15, 0.48), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.5, roughness: 0.3 }));
+            spoiler.position.set(0, 1.18, -1.52);
+            spoiler.castShadow = true;
+            kart.add(spoiler);
+
+            // 4 Roda + Velg
+            const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 16);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.7 });
+            const rimMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.8, roughness: 0.2 });
+            const wheelCoords = [
+                [-1.15, 0.45, 1.1], [1.15, 0.45, 1.1],
+                [-1.15, 0.45, -1.1], [1.15, 0.45, -1.1]
+            ];
+            wheelCoords.forEach(c => {
+                const w = new THREE.Mesh(wheelGeo, wheelMat);
+                w.rotation.z = Math.PI / 2;
+                w.position.set(c[0], c[1], c[2]);
+                w.castShadow = true;
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.37, 12), rimMat);
+                rim.rotation.z = Math.PI / 2;
+                rim.position.set(c[0], c[1], c[2]);
+                kart.add(w, rim);
+            });
+
+            // Pembalap di dalam mobil (memakai kostum pemain!)
+            const driver = createCharacterMesh(outfit);
+            driver.scale.set(0.68, 0.68, 0.68);
+            driver.position.set(0, 0.35, -0.15);
+            kart.add(driver);
+            kart.userData = driver.userData;
+            return kart;
+        }
+
+// ... existing code ...
+        function setupLobbyPreview() {
+            clearArena();
+            const ped = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.1, 2.4, 0.35, 32),
+                new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.6, roughness: 0.28 })
+            );
+            ped.position.y = -0.18;
+            ped.receiveShadow = true;
+            ped.castShadow = true;
+
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(2.15, 2.38, 32),
+                new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.45, side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.02;
+            ped.add(ring);
+
+            arenaGroup.add(ped);
+            rebuildLobbyCharacter();
+            updateShadowRig(new THREE.Vector3(0, 0, 0));
+        }
+
+// ... existing code ...
+        function clearArena() {
+            while (arenaGroup.children.length > 0) arenaGroup.remove(arenaGroup.children[0]);
+            while (fxGroup.children.length > 0) fxGroup.remove(fxGroup.children[0]);
+            players = [];
+            collectibles = [];
+            projectiles = [];
+            zombies = [];
+            placedBlocks = [];
+            particles = [];
+            soccerBall = null;
+            crownObject = null;
+            crownHolderIndex = -1;
+            lavaMesh = null;
+            obbySpinners = [];
+            arenaGroup.userData.platforms = [];
+        }
+
+        function addTreeProp(x, y, z, isSnow = false) {
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.45, 2.2, 8),
+                new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.85 })
+            );
+            trunk.position.set(x, y + 1.1, z);
+            trunk.castShadow = true;
+
+            const foliageColor = isSnow ? '#e2e8f0' : '#16a34a';
+            const foliageMat = new THREE.MeshStandardMaterial({ color: foliageColor, roughness: 0.7 });
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.6, 8), foliageMat);
+            c1.position.set(x, y + 3.0, z);
+            c1.castShadow = true;
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.25, 2.2, 8), foliageMat);
+            c2.position.set(x, y + 4.3, z);
+            c2.castShadow = true;
+            arenaGroup.add(trunk, c1, c2);
+        }
+
+// ... existing code ...
+        function buildArenaForSelectedGame() {
+            clearArena();
+            configureActionButtonsForGame(selectedGameId);
+
+            // Spawn 4 Pemain (P1 Manusia + 3 Bot)
+            const spawnCoords = [
+                { x: -5, z: 5 }, { x: 5, z: -5 }, { x: -5, z: -5 }, { x: 5, z: 5 }
+            ];
+
+            // 1. BALAP MOBIL 3D (Sirkuit Oval + Boost Pads + Checkpoints)
+            if (selectedGameId === 'racing') {
+                const grass = new THREE.Mesh(
+                    new THREE.CylinderGeometry(56, 56, 1.2, 48),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.grass, roughness: 0.85 })
+                );
+                grass.position.y = -0.62;
+                grass.receiveShadow = true;
+                arenaGroup.add(grass);
+
+                const track = new THREE.Mesh(
+                    new THREE.RingGeometry(18, 34, 64),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.asphalt, roughness: 0.72, metalness: 0.1, side: THREE.DoubleSide })
+                );
+                track.rotation.x = -Math.PI / 2;
+                track.position.y = 0.02;
+                track.receiveShadow = true;
+                arenaGroup.add(track);
+
+                for (let i = 0; i < 24; i++) {
+                    const ang = (i / 24) * Math.PI * 2;
+                    const curbColor = i % 2 === 0 ? '#ef4444' : '#f8fafc';
+                    const curbOuter = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.2, 0.45, 4.2),
+                        new THREE.MeshStandardMaterial({ color: curbColor, roughness: 0.4 })
+                    );
+                    curbOuter.position.set(Math.cos(ang) * 34.4, 0.22, Math.sin(ang) * 34.4);
+                    curbOuter.rotation.y = -ang;
+                    curbOuter.castShadow = true;
+                    arenaGroup.add(curbOuter);
+
+                    if (i % 4 === 0) {
+                        const pillar = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.35, 0.45, 7, 10),
+                            new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.6, roughness: 0.3 })
+                        );
+                        pillar.position.set(Math.cos(ang) * 36.2, 3.5, Math.sin(ang) * 36.2);
+                        pillar.castShadow = true;
+                        arenaGroup.add(pillar);
+                    }
+                }
+
+                // Garis Finis + Gantry Start
+                const finishLine = new THREE.Mesh(
+                    new THREE.PlaneGeometry(16, 2.5),
+                    new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })
+                );
+                finishLine.rotation.x = -Math.PI / 2;
+                finishLine.position.set(26, 0.04, 0);
+                arenaGroup.add(finishLine);
+
+                const archBeam = new THREE.Mesh(
+                    new THREE.BoxGeometry(17.5, 0.9, 1.1),
+                    new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.3 })
+                );
+                archBeam.position.set(26, 6.2, 0);
+                archBeam.castShadow = true;
+                const postL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6.2, 0.8), new THREE.MeshStandardMaterial({ color: '#1e293b' }));
+                postL.position.set(18.5, 3.1, 0);
+                const postR = postL.clone();
+                postR.position.x = 33.5;
+                arenaGroup.add(archBeam, postL, postR);
+
+                // Boost pads di lintasan
+                [[0, 26], [0, -26], [-26, 0]].forEach(pos => {
+                    const pad = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.5, 0.14, 3.5),
+                        new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.75 })
+                    );
+                    pad.position.set(pos[0], 0.07, pos[1]);
+                    arenaGroup.add(pad);
+                    collectibles.push(pad);
+                });
+
+                spawnCoords[0] = { x: 22, z: -3 };
+                spawnCoords[1] = { x: 25, z: -3 };
+                spawnCoords[2] = { x: 28, z: -3 };
+                spawnCoords[3] = { x: 31, z: -3 };
+            }
+            // 2. MAIN BOLA 3D (Lapangan Hijau + 2 Gawang + Bola Fisika)
+            else if (selectedGameId === 'soccer') {
+                const surround = new THREE.Mesh(
+                    new THREE.BoxGeometry(52, 0.8, 68),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.grass, roughness: 0.85 })
+                );
+                surround.position.y = -0.58;
+                surround.receiveShadow = true;
+                arenaGroup.add(surround);
+
+                const field = new THREE.Mesh(
+                    new THREE.BoxGeometry(36, 1, 52),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.soccerPitch, roughness: 0.72 })
+                );
+                field.position.y = -0.5;
+                field.receiveShadow = true;
+                arenaGroup.add(field);
+
+                // Gawang Utara (Z = -25) & Selatan (Z = +25) + Jaring & Lampu Stadion
+                [-25, 25].forEach(gz => {
+                    const goalMat = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.3, roughness: 0.3 });
+                    const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 4, 10), goalMat);
+                    pL.position.set(-5, 2, gz);
+                    pL.castShadow = true;
+                    const pR = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 4, 10), goalMat);
+                    pR.position.set(5, 2, gz);
+                    pR.castShadow = true;
+                    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 10.4, 10), goalMat);
+                    top.rotation.z = Math.PI / 2;
+                    top.position.set(0, 4, gz);
+                    top.castShadow = true;
+                    const net = new THREE.Mesh(
+                        new THREE.BoxGeometry(10, 3.8, 2.2),
+                        new THREE.MeshStandardMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.22, wireframe: true })
+                    );
+                    net.position.set(0, 1.9, gz + (gz < 0 ? -1.1 : 1.1));
+                    arenaGroup.add(pL, pR, top, net);
+                });
+
+                [[-19, -27], [19, -27], [-19, 27], [19, 27]].forEach(cPos => {
+                    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 11, 10), new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.6 }));
+                    tower.position.set(cPos[0], 5.5, cPos[1]);
+                    tower.castShadow = true;
+                    const lamp = new THREE.Mesh(
+                        new THREE.BoxGeometry(2.6, 1.1, 0.8),
+                        new THREE.MeshStandardMaterial({ color: '#fef9c3', emissive: '#fef08a', emissiveIntensity: 0.85 })
+                    );
+                    lamp.position.set(cPos[0], 11.2, cPos[1]);
+                    arenaGroup.add(tower, lamp);
+                });
+
+                soccerBall = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.1, 24, 24),
+                    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.28, metalness: 0.1 })
+                );
+                soccerBall.position.set(0, 1.1, 0);
+                soccerBall.castShadow = true;
+                soccerBall.receiveShadow = true;
+                soccerBall.userData = { vel: new THREE.Vector3(0, 0, 0) };
+                arenaGroup.add(soccerBall);
+            }
+            // 3. NEMBAK ZOMBIE 3D (Arena Kota + Gelombang Zombie)
+            else if (selectedGameId === 'zombie') {
+                const floor = new THREE.Mesh(
+                    new THREE.CylinderGeometry(36, 38, 1.2, 48),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.asphalt, roughness: 0.8 })
+                );
+                floor.position.y = -0.6;
+                floor.receiveShadow = true;
+                arenaGroup.add(floor);
+
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    const r = 15;
+                    const building = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.2, 7.5, 3.2),
+                        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5, metalness: 0.35 })
+                    );
+                    building.position.set(Math.cos(a) * r, 3.75, Math.sin(a) * r);
+                    building.castShadow = true;
+                    building.receiveShadow = true;
+                    const strip = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.3, 0.35, 3.3),
+                        new THREE.MeshStandardMaterial({ color: '#a855f7', emissive: '#9333ea', emissiveIntensity: 0.8 })
+                    );
+                    strip.position.set(Math.cos(a) * r, 5.8, Math.sin(a) * r);
+                    arenaGroup.add(building, strip);
+                }
+
+                for (let i = 0; i < 10; i++) spawnZombieEnemy();
+            }
+            // 4. DUNIA BLOK / MINECRAFT 3D (Lantai Voxel & Blok Awal)
+            else if (selectedGameId === 'minecraft') {
+                const ground = new THREE.Mesh(
+                    new THREE.BoxGeometry(48, 1.2, 48),
+                    new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.grass, roughness: 0.82 })
+                );
+                ground.position.y = -0.6;
+                ground.receiveShadow = true;
+                arenaGroup.add(ground);
+
+                addTreeProp(-12, 0, -10, false);
+                addTreeProp(12, 0, 10, false);
+                placeVoxelBlock(4, 1, -4, 2);
+                placeVoxelBlock(4, 3, -4, 2);
+                placeVoxelBlock(4, 5, -4, 0);
+                placeVoxelBlock(-6, 1, -6, 3);
+            }
+            // 7. LANTAI LAVA (Platform Parkour + Lava Naik-Turun)
+            else if (selectedGameId === 'lava') {
+                lavaMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(80, 2.5, 80),
+                    new THREE.MeshStandardMaterial({
+                        map: PROCEDURAL_TEXTURES.lava,
+                        emissive: '#ea580c',
+                        emissiveMap: PROCEDURAL_TEXTURES.lava,
+                        emissiveIntensity: 0.85,
+                        roughness: 0.35
+                    })
+                );
+                lavaMesh.position.y = -0.8;
+                arenaGroup.add(lavaMesh);
+
+                const plats = [
+                    { x: -5, y: 1.5, z: 5, w: 6, h: 3, d: 6 },
+                    { x: 5, y: 2.0, z: -5, w: 6, h: 4, d: 6 },
+                    { x: -5, y: 2.2, z: -5, w: 6, h: 4.4, d: 6 },
+                    { x: 5, y: 1.8, z: 5, w: 6, h: 3.6, d: 6 },
+                    { x: 0, y: 3.0, z: 0, w: 7, h: 6, d: 7 },
+                    { x: 0, y: 2.5, z: -12, w: 6, h: 5, d: 6 },
+                    { x: 0, y: 2.5, z: 12, w: 6, h: 5, d: 6 }
+                ];
+                plats.forEach(p => addArenaPlatform(p.x, p.y, p.z, p.w, p.h, p.d, '#475569'));
+                spawnCoords.forEach((sc) => { sc.y = 4.5; });
+            }
+            // 8. SUMO DORONG 3D (Platform Melayang Tanpa Pagar)
+            else if (selectedGameId === 'sumo') {
+                const ring = new THREE.Mesh(
+                    new THREE.CylinderGeometry(16, 14, 1.5, 48),
+                    new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.4, metalness: 0.35 })
+                );
+                ring.position.y = -0.75;
+                ring.receiveShadow = true;
+                ring.castShadow = true;
+
+                const borderRing = new THREE.Mesh(
+                    new THREE.RingGeometry(15.2, 16.0, 48),
+                    new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 0.75, side: THREE.DoubleSide })
+                );
+                borderRing.rotation.x = -Math.PI / 2;
+                borderRing.position.y = 0.02;
+                arenaGroup.add(ring, borderRing);
+            }
+            // 9. LARI RINTANGAN / OBBY PELANGI
+            else if (selectedGameId === 'obby') {
+                const track = new THREE.Mesh(
+                    new THREE.BoxGeometry(16, 1.2, 75),
+                    new THREE.MeshStandardMaterial({ color: '#db2777', roughness: 0.45, metalness: 0.2 })
+                );
+                track.position.set(0, -0.6, -20);
+                track.receiveShadow = true;
+                arenaGroup.add(track);
+
+                const neonColors = ['#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
+                for (let zP = 8; zP >= -48; zP -= 14) {
+                    const cHex = neonColors[Math.abs(zP) % neonColors.length];
+                    [-8.4, 8.4].forEach(xP => {
+                        const col = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.45, 0.55, 5.5, 12),
+                            new THREE.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: 0.35, roughness: 0.3 })
+                        );
+                        col.position.set(xP, 2.75, zP);
+                        col.castShadow = true;
+                        arenaGroup.add(col);
+                    });
+                }
+
+                // Garis Finis
+                const finish = new THREE.Mesh(
+                    new THREE.BoxGeometry(16, 0.35, 4),
+                    new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 0.65 })
+                );
+                finish.position.set(0, 0.18, -52);
+                arenaGroup.add(finish);
+                collectibles.push(finish);
+
+                // Palang Berputar
+                [-10, -25, -40].forEach(zPos => {
+                    const bar = new THREE.Mesh(
+                        new THREE.BoxGeometry(13, 0.85, 0.85),
+                        new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#eab308', emissiveIntensity: 0.35, metalness: 0.4, roughness: 0.25 })
+                    );
+                    bar.position.set(0, 1.0, zPos);
+                    bar.castShadow = true;
+                    arenaGroup.add(bar);
+                    obbySpinners.push(bar);
+                });
+
+                spawnCoords[0] = { x: -4.5, z: 12 };
+                spawnCoords[1] = { x: -1.5, z: 12 };
+                spawnCoords[2] = { x: 1.5, z: 12 };
+                spawnCoords[3] = { x: 4.5, z: 12 };
+            }
+            // 5, 6, 10: KEJAR BINTANG, RAJA MAHKOTA, PERANG SALJU
+            else {
+                const isSnow = selectedGameId === 'snowball';
+                const floorMat = isSnow
+                    ? new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.68 })
+                    : new THREE.MeshStandardMaterial({ map: PROCEDURAL_TEXTURES.grass, roughness: 0.8 });
+                const floor = new THREE.Mesh(new THREE.CylinderGeometry(34, 36, 1.5, 48), floorMat);
+                floor.position.y = -0.75;
+                floor.receiveShadow = true;
+                arenaGroup.add(floor);
+
+                addArenaPlatform(-11, 1.2, -11, 5, 2.4, 5, '#3b82f6');
+                addArenaPlatform(11, 1.2, -11, 5, 2.4, 5, '#8b5cf6');
+                addArenaPlatform(0, 1.8, 0, 5, 3.6, 5, '#f59e0b');
+
+                for (let t = 0; t < 10; t++) {
+                    const a = (t / 10) * Math.PI * 2;
+                    addTreeProp(Math.cos(a) * 29, 0, Math.sin(a) * 29, isSnow);
+                }
+
+                for (let i = 0; i < 15; i++) spawnStarItem();
+
+                if (selectedGameId === 'crown') {
+                    crownObject = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.95, 0.75, 0.75, 8),
+                        new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.65, metalness: 0.8, roughness: 0.2 })
+                    );
+                    crownObject.position.set(0, 4.4, 0);
+                    crownObject.castShadow = true;
+                    arenaGroup.add(crownObject);
+                }
+            }
+
+            // Buat 4 Karakter Pemain
+            const p1Name = currentUser ? currentUser.username : 'Player 1';
+            const p1Mesh = selectedGameId === 'racing' ? createKartMesh(playerOutfit) : createCharacterMesh(playerOutfit);
+            p1Mesh.add(createNameTagSprite(p1Name, true));
+            p1Mesh.position.set(spawnCoords[0].x, spawnCoords[0].y || 0, spawnCoords[0].z);
+            arenaGroup.add(p1Mesh);
+
+            players.push({
+                id: 0, name: p1Name, isHuman: true, color: playerOutfit.shirtColor,
+                mesh: p1Mesh, velY: 0, velX: 0, velZ: 0, isGrounded: true,
+                score: 0, speedBoostTimer: 0, emoteTimer: 0, raceAngle: 0
+            });
+
+            BOT_PROFILES.forEach((bot, idx) => {
+                const bMesh = selectedGameId === 'racing' ? createKartMesh(bot) : createCharacterMesh(bot);
+                bMesh.add(createNameTagSprite(bot.name, false));
+                const sp = spawnCoords[idx + 1];
+                bMesh.position.set(sp.x, sp.y || 0, sp.z);
+                arenaGroup.add(bMesh);
+
+                players.push({
+                    id: idx + 1, name: bot.name, isHuman: false, color: bot.shirtColor,
+                    mesh: bMesh, velY: 0, velX: 0, velZ: 0, isGrounded: true,
+                    score: 0, speedBoostTimer: 0, emoteTimer: 0,
+                    aiTarget: new THREE.Vector3(), aiThinkTimer: 0, raceAngle: 0
+                });
+            });
+        }
+
+        function addArenaPlatform(x, y, z, w, h, d, color) {
+            const mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.2 })
+            );
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            arenaGroup.add(mesh);
+            arenaGroup.userData.platforms.push({
+                minX: x - w / 2, maxX: x + w / 2,
+                minZ: z - d / 2, maxZ: z + d / 2,
+                topY: y + h / 2
+            });
+        }
+
+        function spawnStarItem() {
+            const a = Math.random() * Math.PI * 2;
+            const r = 3 + Math.random() * 25;
+            const star = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.65, 0),
+                new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 0.6, metalness: 0.5, roughness: 0.2 })
+            );
+            star.position.set(Math.cos(a) * r, 1.1, Math.sin(a) * r);
+            star.castShadow = true;
+            arenaGroup.add(star);
+            collectibles.push(star);
+        }
+
+// ... existing code ...
+        function placeVoxelBlock(x, y, z, typeIdx) {
+            const bInfo = BLOCK_TYPES[typeIdx] || BLOCK_TYPES[0];
+            const isLava = typeIdx === 4;
+            const mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2, 2, 2),
+                new THREE.MeshStandardMaterial({
+                    map: PROCEDURAL_TEXTURES.voxelTile,
+                    color: bInfo.color,
+                    emissive: isLava ? '#ea580c' : bInfo.color,
+                    emissiveIntensity: isLava ? 0.7 : 0.08,
+                    roughness: isLava ? 0.3 : 0.65
+                })
+            );
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            arenaGroup.add(mesh);
+            placedBlocks.push(mesh);
+            arenaGroup.userData.platforms.push({
+                meshRef: mesh,
+                minX: x - 1, maxX: x + 1,
+                minZ: z - 1, maxZ: z + 1,
+                topY: y + 1
+            });
+        }
+
+        // ==========================================
+        // G. MULAI & AKHIRI PERTANDINGAN
+        // ==========================================
+        function startGame() {
+            gameState = 'PLAYING';
+            matchTimeRemaining = 90;
+
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            document.getElementById('game-hud').classList.add('flex');
+
+            const gObj = GAMES_LIST.find(g => g.id === selectedGameId);
+            document.getElementById('hud-mode-label').textContent = gObj ? gObj.title.toUpperCase() : 'ARENA 3D';
+
+            buildArenaForSelectedGame();
+            updateScoreboardHUD();
+            if (players[0]) {
+                camLookTarget.copy(players[0].mesh.position).add(new THREE.Vector3(0, 1.5, 0));
+                updateShadowRig(players[0].mesh.position);
+            }
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameState !== 'PLAYING') return;
+                matchTimeRemaining--;
+                const mins = String(Math.floor(matchTimeRemaining / 60)).padStart(2, '0');
+                const secs = String(matchTimeRemaining % 60).padStart(2, '0');
+                document.getElementById('hud-timer').textContent = `${mins}:${secs}`;
+
+                if (selectedGameId === 'crown' && crownHolderIndex !== -1 && players[crownHolderIndex]) {
+                    players[crownHolderIndex].score += 2;
+                    updateScoreboardHUD();
+                }
+                if (selectedGameId === 'lava') {
+                    players.forEach(p => { if (p.mesh.position.y > 0.5) p.score += 1; });
+                    updateScoreboardHUD();
+                }
+
+                if (matchTimeRemaining <= 0) endMatch();
+            }, 1000);
+
+            showToast(`Mulai bermain: ${gObj.title}!`, 'success');
+        }
+
+// ... existing code ...
+        // ==========================================
+        // H. AKSI PEMAIN (LOMPAT, TEMBAK, TENDANG, BLOK, DORONG)
+        // ==========================================
+        function triggerJump() {
+            if (gameState !== 'PLAYING' || !players[0]) return;
+            if (players[0].isGrounded) {
+                players[0].velY = 12.5;
+                players[0].isGrounded = false;
+                spawnBurstParticles(players[0].mesh.position, '#e2e8f0', 7, 4.5);
+                playSfx('jump');
+            }
+        }
+
+        function triggerPrimaryAction() {
+            if (gameState !== 'PLAYING' || !players[0]) return;
+            const p0 = players[0];
+
+            // 1. Tembak Laser (Zombie) atau Bola Salju (Snowball)
+            if (selectedGameId === 'zombie' || selectedGameId === 'snowball') {
+                const isSnow = selectedGameId === 'snowball';
+                const proj = new THREE.Mesh(
+                    new THREE.SphereGeometry(isSnow ? 0.35 : 0.25, 12, 12),
+                    new THREE.MeshStandardMaterial({
+                        color: isSnow ? '#ffffff' : '#38bdf8',
+                        emissive: isSnow ? '#bae6fd' : '#0284c7',
+                        emissiveIntensity: 0.7
+                    })
+                );
+                const dirX = Math.sin(p0.mesh.rotation.y);
+                const dirZ = Math.cos(p0.mesh.rotation.y);
+                const muzzlePos = new THREE.Vector3(p0.mesh.position.x + dirX * 1.1, p0.mesh.position.y + 1.5, p0.mesh.position.z + dirZ * 1.1);
+                proj.position.copy(muzzlePos);
+                proj.userData = { vx: dirX * 32, vz: dirZ * 32, ownerIdx: 0, life: 1.5 };
+                arenaGroup.add(proj);
+                projectiles.push(proj);
+                spawnBurstParticles(muzzlePos, isSnow ? '#ffffff' : '#38bdf8', 6, 5);
+                playSfx('shoot');
+            }
+            // 2. Tendang Bola (Main Bola 3D)
+            else if (selectedGameId === 'soccer' && soccerBall) {
+                const dist = p0.mesh.position.distanceTo(soccerBall.position);
+                if (dist < 3.6) {
+                    const dirX = Math.sin(p0.mesh.rotation.y);
+                    const dirZ = Math.cos(p0.mesh.rotation.y);
+                    soccerBall.userData.vel.set(dirX * 26, 7.5, dirZ * 26);
+                    spawnBurstParticles(soccerBall.position, '#ffffff', 10, 6.5);
+                    playSfx('kick');
+                    showToast('⚽ TENDANGAN SUPER!', 'info');
+                }
+            }
+            // 3. Pasang Blok (Dunia Blok / Minecraft 3D)
+            else if (selectedGameId === 'minecraft') {
+                const dirX = Math.sin(p0.mesh.rotation.y);
+                const dirZ = Math.cos(p0.mesh.rotation.y);
+                const bx = Math.round((p0.mesh.position.x + dirX * 2.5) / 2) * 2;
+                const bz = Math.round((p0.mesh.position.z + dirZ * 2.5) / 2) * 2;
+                const by = Math.max(1, Math.round(p0.mesh.position.y / 2) * 2 + 1);
+                placeVoxelBlock(bx, by, bz, selectedBlockIdx);
+                spawnBurstParticles(new THREE.Vector3(bx, by, bz), BLOCK_TYPES[selectedBlockIdx].color, 10, 5.5);
+                p0.score += 5;
+                updateScoreboardHUD();
+                playSfx('block');
+            }
+            // 4. Sumo Dorong
+            else if (selectedGameId === 'sumo') {
+                p0.speedBoostTimer = 1.2;
+                spawnBurstParticles(p0.mesh.position, '#38bdf8', 10, 6);
+                players.forEach((other, idx) => {
+                    if (idx !== 0 && p0.mesh.position.distanceTo(other.mesh.position) < 3.2) {
+                        const pushDir = other.mesh.position.clone().sub(p0.mesh.position).normalize();
+                        other.velX = pushDir.x * 22;
+                        other.velZ = pushDir.z * 22;
+                        spawnBurstParticles(other.mesh.position, '#fbbf24', 12, 8);
+                        playSfx('hit');
+                        showToast(`💥 Mendorong ${other.name}!`, 'success');
+                    }
+                });
+            }
+            // 5. Dash / Nitro
+            else {
+                p0.speedBoostTimer = 2.5;
+                spawnBurstParticles(p0.mesh.position, '#38bdf8', 10, 6);
+                playSfx('jump');
+                showToast('⚡ TURBO AKTIF!', 'info');
+            }
+        }
+
+        function triggerSecondaryAction() {
+            if (gameState !== 'PLAYING' || !players[0]) return;
+            // Hancurkan Blok di Minecraft 3D
+            if (selectedGameId === 'minecraft' && placedBlocks.length > 0) {
+                const p0 = players[0];
+                let closestIdx = -1, minDist = 4.5;
+                placedBlocks.forEach((b, idx) => {
+                    const d = p0.mesh.position.distanceTo(b.position);
+                    if (d < minDist) { minDist = d; closestIdx = idx; }
+                });
+                if (closestIdx !== -1) {
+                    const targetBlock = placedBlocks[closestIdx];
+                    spawnBurstParticles(targetBlock.position, '#94a3b8', 12, 6);
+                    arenaGroup.remove(targetBlock);
+                    placedBlocks.splice(closestIdx, 1);
+                    arenaGroup.userData.platforms = arenaGroup.userData.platforms.filter(pl => pl.meshRef !== targetBlock);
+                    playSfx('hit');
+                    showToast('Blok dihancurkan!', 'info');
+                }
+            }
+        }
+
+        function triggerEmote() {
+            if (gameState !== 'PLAYING' || !players[0]) return;
+            players[0].emoteTimer = 2.0;
+            spawnBurstParticles(players[0].mesh.position.clone().add(new THREE.Vector3(0, 2.5, 0)), '#f472b6', 10, 5);
+            showToast('💃 Joget Emote!', 'info');
+        }
+
+        function toggleDayNight() {
+            isNightMode = !isNightMode;
+            const icon = document.getElementById('icon-daynight');
+            const ambient = scene.getObjectByName('ambientLight');
+            const dir = scene.getObjectByName('dirLight');
+            if (isNightMode) {
+                scene.background = new THREE.Color('#070b14');
+                scene.fog.color = new THREE.Color('#090d16');
+                if (skyDome) skyDome.visible = false;
+                if (starField) starField.material.opacity = 0.85;
+                if (hemiLight) hemiLight.intensity = 0.35;
+                if (ambient) ambient.intensity = 0.25;
+                if (dir) { dir.intensity = 0.55; dir.color.setHex(0x93c5fd); }
+                icon.className = 'fas fa-moon text-indigo-300';
+            } else {
+                scene.background = new THREE.Color('#38bdf8');
+                scene.fog.color = new THREE.Color('#7dd3fc');
+                if (skyDome) skyDome.visible = true;
+                if (starField) starField.material.opacity = 0.0;
+                if (hemiLight) hemiLight.intensity = 0.72;
+                if (ambient) ambient.intensity = 0.35;
+                if (dir) { dir.intensity = 1.15; dir.color.setHex(0xfffbeb); }
+                icon.className = 'fas fa-sun text-amber-300';
+            }
+        }
+
+// ... existing code ...
+        function updateGameplayLoop(dt, elapsedTime) {
+            const platforms = arenaGroup.userData.platforms || [];
+
+            for (let pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
+                const pt = particles[pIdx];
+                pt.position.x += pt.userData.vx * dt;
+                pt.position.y += pt.userData.vy * dt;
+                pt.position.z += pt.userData.vz * dt;
+                pt.userData.vy -= 18 * dt;
+                pt.userData.life -= dt;
+                pt.scale.setScalar(Math.max(0.05, pt.userData.life * 2));
+                if (pt.userData.life <= 0) {
+                    fxGroup.remove(pt);
+                    particles.splice(pIdx, 1);
+                }
+            }
+
+            collectibles.forEach((item, idx) => {
+                if (selectedGameId !== 'racing' && selectedGameId !== 'obby') {
+                    item.rotation.y += 2.6 * dt;
+                    item.position.y = 1.1 + Math.sin(elapsedTime * 3.5 + idx) * 0.22;
+                }
+            });
+
+            // Update Proyectil (Laser Zombie / Bola Salju)
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const pr = projectiles[i];
+                pr.position.x += pr.userData.vx * dt;
+                pr.position.z += pr.userData.vz * dt;
+                pr.userData.life -= dt;
+                let hit = false;
+
+                if (selectedGameId === 'zombie') {
+                    for (let zIdx = zombies.length - 1; zIdx >= 0; zIdx--) {
+                        if (pr.position.distanceTo(zombies[zIdx].position) < 1.8) {
+                            spawnBurstParticles(zombies[zIdx].position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#84cc16', 14, 7.5);
+                            arenaGroup.remove(zombies[zIdx]);
+                            zombies.splice(zIdx, 1);
+                            players[pr.userData.ownerIdx].score += 15;
+                            updateScoreboardHUD();
+                            spawnZombieEnemy();
+                            hit = true;
+                            playSfx('coin');
+                            break;
+                        }
+                    }
+                } else if (selectedGameId === 'snowball') {
+                    players.forEach((target, tIdx) => {
+                        if (tIdx !== pr.userData.ownerIdx && pr.position.distanceTo(target.mesh.position) < 1.6) {
+                            spawnBurstParticles(target.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), '#e0f2fe', 10, 6.5);
+                            players[pr.userData.ownerIdx].score += 10;
+                            updateScoreboardHUD();
+                            hit = true;
+                            playSfx('hit');
+                        }
+                    });
+                }
+
+                if (hit || pr.userData.life <= 0) {
+                    arenaGroup.remove(pr);
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            // Update ZombieAI (Mode Nembak Zombie)
+            if (selectedGameId === 'zombie') {
+                zombies.forEach(z => {
+                    const nearestP = players[0];
+                    const dir = nearestP.mesh.position.clone().sub(z.position).normalize();
+                    z.position.x += dir.x * 4.2 * dt;
+                    z.position.z += dir.z * 4.2 * dt;
+                    z.rotation.y = Math.atan2(dir.x, dir.z);
+                });
+            }
+
+            // Update Bola Sepak (Mode Main Bola 3D)
+            if (selectedGameId === 'soccer' && soccerBall) {
+                const bv = soccerBall.userData.vel;
+                soccerBall.position.addScaledVector(bv, dt);
+                bv.y -= 20 * dt;
+                bv.x *= 0.985;
+                bv.z *= 0.985;
+                if (bv.length() > 0.2) {
+                    soccerBall.rotation.x += bv.z * dt * 0.5;
+                    soccerBall.rotation.z -= bv.x * dt * 0.5;
+                }
+
+                if (soccerBall.position.y < 1.1) {
+                    soccerBall.position.y = 1.1;
+                    bv.y = Math.abs(bv.y) * 0.55;
+                }
+                if (Math.abs(soccerBall.position.x) > 17) {
+                    soccerBall.position.x = Math.sign(soccerBall.position.x) * 17;
+                    bv.x *= -0.8;
+                }
+                // Cek Gol!
+                if (Math.abs(soccerBall.position.z) > 25 && Math.abs(soccerBall.position.x) < 5) {
+                    spawnBurstParticles(soccerBall.position, '#fbbf24', 20, 9);
+                    players[0].score += 25;
+                    updateScoreboardHUD();
+                    playSfx('coin');
+                    showToast('⚽ GOOOOOL! +25 Poin!', 'success');
+                    soccerBall.position.set(0, 2, 0);
+                    bv.set(0, 0, 0);
+                } else if (Math.abs(soccerBall.position.z) > 25) {
+                    soccerBall.position.z = Math.sign(soccerBall.position.z) * 25;
+                    bv.z *= -0.8;
+                }
+            }
+
+            // Update Rintangan Obby & Lava
+            obbySpinners.forEach(bar => { bar.rotation.y += 2.2 * dt; });
+            if (selectedGameId === 'lava' && lavaMesh) {
+                lavaMesh.position.y = -0.5 + Math.sin(elapsedTime * 0.8) * 1.4;
+            }
+
+            // Update 4 Pemain
+            players.forEach((p, idx) => {
+                let mx = 0, mz = 0;
+
+                if (p.isHuman) {
+                    if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+                    if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+                    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+                    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+                    if (Math.abs(joyVector.x) > 0.1 || Math.abs(joyVector.y) > 0.1) {
+                        mx = joyVector.x;
+                        mz = joyVector.y;
+                    }
+                } else {
+                    // AI Cerdas untuk 3 Pemain Lain di Semua 10 Mode
+                    p.aiThinkTimer -= dt;
+                    if (p.aiThinkTimer <= 0) {
+                        p.aiThinkTimer = 0.5 + Math.random() * 0.6;
+                        if (selectedGameId === 'racing') {
+                            p.raceAngle += 0.35;
+                            const r = 22 + idx * 2.5;
+                            p.aiTarget.set(Math.cos(p.raceAngle) * r, 0, Math.sin(p.raceAngle) * r);
+                        } else if (selectedGameId === 'soccer' && soccerBall) {
+                            p.aiTarget.copy(soccerBall.position);
+                        } else if (selectedGameId === 'obby') {
+                            p.aiTarget.set((idx - 2) * 3, 0, -52);
+                        } else if (selectedGameId === 'crown' && crownObject) {
+                            p.aiTarget.copy(crownObject.position);
+                        } else if (collectibles.length > 0) {
+                            p.aiTarget.copy(collectibles[idx % collectibles.length].position);
+                        } else {
+                            p.aiTarget.set((Math.random() - 0.5) * 20, 0, (Math.random() - 0.5) * 20);
+                        }
+
+                        // Bot menembak di mode Zombie / Snowball
+                        if ((selectedGameId === 'zombie' || selectedGameId === 'snowball') && Math.random() < 0.4) {
+                            p.score += 5;
+                            updateScoreboardHUD();
+                        }
+                    }
+
+                    const dx = p.aiTarget.x - p.mesh.position.x;
+                    const dz = p.aiTarget.z - p.mesh.position.z;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist > 0.6) {
+                        mx = dx / dist;
+                        mz = dz / dist;
+                    }
+                }
+
+                const len = Math.hypot(mx, mz);
+                if (len > 1) { mx /= len; mz /= len; }
+
+                if (p.speedBoostTimer > 0) p.speedBoostTimer -= dt;
+                if (p.isHuman) {
+                    const banner = document.getElementById('powerup-banner');
+                    if (p.speedBoostTimer > 0) banner.classList.remove('hidden');
+                    else banner.classList.add('hidden');
+                }
+
+                const baseSpeed = selectedGameId === 'racing' ? (p.speedBoostTimer > 0 ? 24 : 16) : (p.speedBoostTimer > 0 ? 15 : 9.5);
+                p.mesh.position.x += (mx * baseSpeed + p.velX) * dt;
+                p.mesh.position.z += (mz * baseSpeed + p.velZ) * dt;
+                p.velX *= 0.9;
+                p.velZ *= 0.9;
+
+                // Gravitasi & Platform
+                p.velY -= 30 * dt;
+                p.mesh.position.y += p.velY * dt;
+
+                let groundH = 0;
+                platforms.forEach(pl => {
+                    if (p.mesh.position.x >= pl.minX && p.mesh.position.x <= pl.maxX &&
+                        p.mesh.position.z >= pl.minZ && p.mesh.position.z <= pl.maxZ &&
+                        p.mesh.position.y >= pl.topY - 0.5 && p.velY <= 0) {
+                        groundH = Math.max(groundH, pl.topY);
+                    }
+                });
+
+                // Cek Jatuh di Sumo / Lava
+                if (selectedGameId === 'sumo' && Math.hypot(p.mesh.position.x, p.mesh.position.z) > 16.5) {
+                    spawnBurstParticles(p.mesh.position, '#38bdf8', 14, 7);
+                    p.mesh.position.set(0, 4, 0);
+                    if (!p.isHuman) players[0].score += 15;
+                    updateScoreboardHUD();
+                } else if (p.mesh.position.y <= groundH) {
+                    p.mesh.position.y = groundH;
+                    p.velY = 0;
+                    p.isGrounded = true;
+                }
+
+                // Cek Finis Obby / Balap Mobil
+                if (selectedGameId === 'obby' && p.mesh.position.z < -50) {
+                    p.score += 50;
+                    p.mesh.position.z = 12;
+                    updateScoreboardHUD();
+                    if (p.isHuman) {
+                        spawnBurstParticles(p.mesh.position, '#fbbf24', 18, 8);
+                        playSfx('coin');
+                        showToast('🏁 SAMPAI FINIS OBBY! +50 Poin!', 'success');
+                    }
+                }
+                if (selectedGameId === 'racing' && Math.abs(p.mesh.position.z) < 1.5 && p.mesh.position.x > 18) {
+                    if (!p.lapCooldown) {
+                        p.score += 20;
+                        p.lapCooldown = 5;
+                        updateScoreboardHUD();
+                        if (p.isHuman) {
+                            spawnBurstParticles(p.mesh.position, '#38bdf8', 14, 7);
+                            playSfx('coin');
+                            showToast('🏎️ PUTARAN SELESAI! +20 Poin!', 'success');
+                        }
+                    }
+                }
+                if (p.lapCooldown > 0) p.lapCooldown -= dt;
+
+                // Dorong Bola Otomatis saat disentuh di Main Bola 3D
+                if (selectedGameId === 'soccer' && soccerBall && p.mesh.position.distanceTo(soccerBall.position) < 2.1) {
+                    const push = soccerBall.position.clone().sub(p.mesh.position).normalize();
+                    soccerBall.userData.vel.x += push.x * 14;
+                    soccerBall.userData.vel.z += push.z * 14;
+                }
+
+                // Animasi Anggota Tubuh
+                const { leftArm, rightArm, leftLeg, rightLeg } = p.mesh.userData;
+                if (p.emoteTimer > 0) {
+                    p.emoteTimer -= dt;
+                    p.mesh.rotation.y += 10 * dt;
+                } else if (len > 0.05) {
+                    p.mesh.rotation.y = Math.atan2(mx, mz);
+                    if (selectedGameId !== 'racing' && leftLeg && rightLeg) {
+                        const swing = Math.sin(elapsedTime * 14) * 0.7;
+                        leftLeg.rotation.x = swing;
+                        rightLeg.rotation.x = -swing;
+                        leftArm.rotation.x = -swing;
+                        rightArm.rotation.x = swing;
+                    }
+                }
+
+                // Ambil Bintang / Boost Pad
+                for (let i = collectibles.length - 1; i >= 0; i--) {
+                    const item = collectibles[i];
+                    if (p.mesh.position.distanceTo(item.position) < 2.2) {
+                        if (selectedGameId === 'racing') {
+                            p.speedBoostTimer = 2.0;
+                        } else if (selectedGameId !== 'obby') {
+                            spawnBurstParticles(item.position, '#fbbf24', 10, 6);
+                            arenaGroup.remove(item);
+                            collectibles.splice(i, 1);
+                            p.score += 10;
+                            updateScoreboardHUD();
+                            spawnStarItem();
+                            if (p.isHuman) playSfx('coin');
+                        }
+                    }
+                }
+            });
+
+            // Mode Raja Mahkota
+            if (selectedGameId === 'crown' && crownObject) {
+                if (crownHolderIndex === -1) {
+                    crownObject.rotation.y += 2 * dt;
+                    players.forEach((p, idx) => {
+                        if (p.mesh.position.distanceTo(crownObject.position) < 2.0) crownHolderIndex = idx;
+                    });
+                } else {
+                    const holder = players[crownHolderIndex];
+                    crownObject.position.set(holder.mesh.position.x, holder.mesh.position.y + 4.3, holder.mesh.position.z);
+                    crownObject.rotation.y += 1.5 * dt;
+                    players.forEach((other, idx) => {
+                        if (idx !== crownHolderIndex && other.mesh.position.distanceTo(holder.mesh.position) < 1.6) {
+                            crownHolderIndex = idx;
+                        }
+                    });
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1);
+            const elapsedTime = clock.getElapsedTime();
+
+            if (gameState === 'LOBBY' || gameState === 'AUTH') {
+                if (lobbyCharacterGroup) {
+                    if (!isDraggingLobby) lobbyRotY += 0.45 * dt;
+                    lobbyCharacterGroup.rotation.y = lobbyRotY;
+                    const { leftArm, rightArm, leftLeg, rightLeg } = lobbyCharacterGroup.userData;
+                    if (lobbyPoseMode === 1 && leftLeg) {
+                        const s = Math.sin(elapsedTime * 8) * 0.6;
+                        leftLeg.rotation.x = s; rightLeg.rotation.x = -s;
+                        leftArm.rotation.x = -s; rightArm.rotation.x = s;
+                    } else if (lobbyPoseMode === 2 && leftArm) {
+                        lobbyCharacterGroup.rotation.y += 3.5 * dt;
+                        leftArm.rotation.z = Math.sin(elapsedTime * 12) * 0.8 + 2.2;
+                        rightArm.rotation.z = -Math.sin(elapsedTime * 12) * 0.8 - 2.2;
+                    } else if (leftLeg) {
+                        leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
+                        leftArm.rotation.x = 0; rightArm.rotation.x = 0;
+                        leftArm.rotation.z = 0; rightArm.rotation.z = 0;
+                    }
+                }
+            } else if (gameState === 'PLAYING') {
+                updateGameplayLoop(dt, elapsedTime);
+
+                if (players[0]) {
+                    const pPos = players[0].mesh.position;
+                    updateShadowRig(pPos);
+                    const desiredCam = new THREE.Vector3();
+                    if (cameraAngleMode === 0) desiredCam.set(pPos.x, pPos.y + 9, pPos.z + 14);
+                    else if (cameraAngleMode === 1) desiredCam.set(pPos.x, pPos.y + 24, pPos.z + 10);
+                    else desiredCam.set(pPos.x, pPos.y + 4.5, pPos.z + 7.5);
+
+                    camera.position.lerp(desiredCam, 0.1);
+                    const desiredTarget = new THREE.Vector3(pPos.x, pPos.y + 1.5, pPos.z);
+                    camLookTarget.lerp(desiredTarget, 0.18);
+                    camera.lookAt(camLookTarget);
+                }
+            }
+
+            if (skyDome) {
+                skyDome.position.copy(camera.position);
+            }
+            if (starField) {
+                starField.position.copy(camera.position);
+                if (isNightMode) starField.rotation.y += 0.015 * dt;
+            }
+
+            // Render Modal 3D Preview jika sedang terbuka
+            if (modalRenderer && !document.getElementById('quick-wardrobe-modal').classList.contains('hidden')) {
+                if (modalCharMesh) modalCharMesh.rotation.y += 0.8 * dt;
+                modalRenderer.render(modalScene, modalCamera);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+// ... existing code ...</body></html>
