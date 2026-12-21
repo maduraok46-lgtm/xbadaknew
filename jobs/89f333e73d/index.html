@@ -1,0 +1,1041 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hanxz Top Up (by Hanxz) — Prototipe UI Penarikan Saldo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              950: '#07060d',
+              900: '#0d0b18',
+              850: '#131024',
+              800: '#1a1530',
+              700: '#272047',
+            },
+            hanxz: {
+              400: '#c084fc',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+            },
+            neon: {
+              cyan: '#22d3ee',
+              cyanDim: '#0891b2',
+            }
+          },
+          boxShadow: {
+            'violet-glow': '0 0 26px -5px rgba(168, 85, 247, 0.45)',
+            'cyan-glow': '0 0 22px -6px rgba(34, 211, 238, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Scrollbar bergaya dark gaming */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0b18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272047;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9333ea;
+    }
+  </style>
+</head>
+<body class="bg-void-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-hanxz-500/40 selection:text-white">
+  <!-- Efek cahaya ambient latar belakang -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-36 left-1/2 -translate-x-1/2 w-[46rem] h-[22rem] rounded-full bg-hanxz-600/20 blur-[125px]"></div>
+    <div class="absolute top-1/3 -left-24 w-80 h-80 rounded-full bg-neon-cyan/10 blur-[110px]"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-fuchsia-600/10 blur-[120px]"></div>
+  </div>
+
+  <!-- 1. Header / Top Bar + Kartu Saldo Simulasi & Reset -->
+  <header class="sticky top-0 z-30 bg-void-950/90 backdrop-blur-xl border-b border-void-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Identitas Brand Hanxz Top Up -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-hanxz-500 via-fuchsia-600 to-neon-cyan p-[1px] shadow-violet-glow shrink-0">
+          <div class="w-full h-full rounded-[15px] bg-void-900 flex items-center justify-center">
+            <svg class="w-5 h-5 text-hanxz-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-lg sm:text-xl font-black tracking-tight text-white">
+              Hanxz <span class="text-transparent bg-clip-text bg-gradient-to-r from-hanxz-400 to-neon-cyan">Top Up</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-void-800 text-hanxz-300 border border-hanxz-500/30">
+              by Hanxz
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              Prototipe UI Simulasi
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Simulasi antarmuka penarikan saldo — tanpa transfer uang sungguhan atau integrasi payment gateway.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Reset Saldo Simulasi -->
+      <div class="flex items-center gap-2.5 self-start md:self-auto">
+        <button
+          id="resetSimBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold text-neon-cyan hover:text-white bg-void-850 hover:bg-void-800 border border-neon-cyan/30 hover:border-neon-cyan/60 transition cursor-pointer"
+        >
+          Reset Saldo Simulasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
+    <!-- Disclaimer Simulasi Jelas -->
+    <div class="rounded-2xl bg-void-900/95 border border-hanxz-500/35 p-4 flex items-start gap-3 text-xs sm:text-sm text-slate-300 shadow-cyan-glow">
+      <div class="w-6 h-6 rounded-lg bg-hanxz-500/20 text-hanxz-300 flex items-center justify-center font-extrabold shrink-0 mt-0.5">
+        !
+      </div>
+      <div class="leading-relaxed">
+        <span class="font-bold text-white">Pemberitahuan Mode Simulasi:</span>
+        Halaman ini adalah <strong class="text-hanxz-300">prototipe antarmuka (UI)</strong> untuk mensimulasikan alur penarikan saldo <strong>Hanxz Top Up</strong>. Tidak ada pencairan dana asli, tidak ada koneksi ke bank/e-wallet sungguhan, dan seluruh riwayat tersimpan sementara di browser lokal.
+      </div>
+    </div>
+
+    <!-- Kartu Saldo Tersedia (Simulasi) -->
+    <section class="rounded-3xl bg-gradient-to-r from-void-900 via-void-850 to-void-900 border border-void-700/90 p-5 sm:p-7 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-semibold text-slate-400">Saldo Tersedia (Simulasi)</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30">
+              Siap Ditarik (Simulasi)
+            </span>
+          </div>
+          <div id="balanceDisplay" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+            Rp 1.450.000
+          </div>
+          <p class="text-xs text-slate-400">
+            Saldo awal simulasi: <span class="text-slate-200 font-semibold">Rp 1.450.000</span> • Minimal penarikan: <span class="text-slate-200 font-semibold">Rp 10.000</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="rounded-2xl bg-void-950/85 border border-void-700/80 px-4 py-3">
+            <div class="text-[11px] text-slate-400">Status Sistem</div>
+            <div class="text-xs sm:text-sm font-extrabold text-hanxz-400 mt-0.5">UI Prototype</div>
+          </div>
+          <div class="rounded-2xl bg-void-950/85 border border-void-700/80 px-4 py-3">
+            <div class="text-[11px] text-slate-400">Total Tercatat</div>
+            <div id="txCountDisplay" class="text-xs sm:text-sm font-extrabold text-neon-cyan mt-0.5">3 Transaksi</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Utama: Form Penarikan (8 Kolom) + Ringkasan Sticky (4 Kolom) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Kolom Kiri: Langkah Tujuan & Nominal -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- 2. Tujuan Penarikan (DANA, OVO, GoPay, BCA, BRI, Mandiri) -->
+        <section class="rounded-3xl bg-void-900/90 border border-void-700/85 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-hanxz-600 text-white text-xs font-extrabold flex items-center justify-center shadow-violet-glow">
+              1
+            </span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Pilih Tujuan Penarikan (Simulasi)</h2>
+              <p class="text-xs text-slate-400">Pilih e-wallet atau rekening bank simulasi beserta detail penerima tiruan.</p>
+            </div>
+          </div>
+
+          <div id="channelGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Diisi dinamis lewat JavaScript -->
+          </div>
+          <p id="channelError" class="text-xs font-medium text-rose-400 hidden"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="space-y-1.5">
+              <label id="targetAccountLabel" for="targetAccountInput" class="block text-xs sm:text-sm font-semibold text-slate-200">
+                Nomor DANA (08...)
+              </label>
+              <input
+                id="targetAccountInput"
+                type="text"
+                inputmode="numeric"
+                placeholder="Contoh: 081234567890"
+                class="w-full px-4 py-3 rounded-2xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-sm font-medium text-white placeholder:text-slate-500 transition"
+              />
+              <p id="targetAccountError" class="text-xs font-medium text-rose-400 hidden"></p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="holderNameInput" class="block text-xs sm:text-sm font-semibold text-slate-200">
+                Nama Pemilik Akun (Simulasi)
+              </label>
+              <input
+                id="holderNameInput"
+                type="text"
+                placeholder="Contoh: Hanxz Pratama"
+                class="w-full px-4 py-3 rounded-2xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-sm font-medium text-white placeholder:text-slate-500 transition"
+              />
+              <p id="holderNameError" class="text-xs font-medium text-rose-400 hidden"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Chip Nominal Cepat + 'Semua Saldo' + Nominal Bebas -->
+        <section class="rounded-3xl bg-void-900/90 border border-void-700/85 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-hanxz-600 text-white text-xs font-extrabold flex items-center justify-center shadow-violet-glow">
+                2
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white">Nominal Penarikan</h2>
+                <p class="text-xs text-slate-400">Pilih nominal cepat, klik "Semua Saldo", atau ketik nominal sendiri.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chip Nominal Cepat -->
+          <div id="quickChipsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-amount="25000" class="quick-chip py-2.5 px-3 rounded-2xl border border-void-700 bg-void-950 hover:border-hanxz-500 hover:bg-void-800 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+              Rp 25.000
+            </button>
+            <button type="button" data-amount="50000" class="quick-chip py-2.5 px-3 rounded-2xl border border-void-700 bg-void-950 hover:border-hanxz-500 hover:bg-void-800 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+              Rp 50.000
+            </button>
+            <button type="button" data-amount="100000" class="quick-chip py-2.5 px-3 rounded-2xl border border-void-700 bg-void-950 hover:border-hanxz-500 hover:bg-void-800 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+              Rp 100.000
+            </button>
+            <button type="button" data-amount="250000" class="quick-chip py-2.5 px-3 rounded-2xl border border-void-700 bg-void-950 hover:border-hanxz-500 hover:bg-void-800 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+              Rp 250.000
+            </button>
+            <button type="button" data-amount="500000" class="quick-chip py-2.5 px-3 rounded-2xl border border-void-700 bg-void-950 hover:border-hanxz-500 hover:bg-void-800 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+              Rp 500.000
+            </button>
+            <button
+              id="allBalanceChip"
+              type="button"
+              class="py-2.5 px-3 rounded-2xl border border-neon-cyan/40 bg-neon-cyan/10 hover:bg-neon-cyan/20 text-xs sm:text-sm font-extrabold text-neon-cyan transition cursor-pointer"
+            >
+              Semua Saldo
+            </button>
+          </div>
+
+          <!-- Input Nominal Bebas -->
+          <div class="space-y-1.5">
+            <label for="customAmountInput" class="block text-xs sm:text-sm font-semibold text-slate-200">
+              Nominal Bebas (Rp)
+            </label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-extrabold text-hanxz-400">Rp</span>
+              <input
+                id="customAmountInput"
+                type="text"
+                inputmode="numeric"
+                placeholder="Contoh: 150.000"
+                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-sm sm:text-base font-bold text-white placeholder:text-slate-500 transition"
+              />
+            </div>
+            <p id="amountError" class="text-xs font-medium text-rose-400 hidden"></p>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4. Ringkasan Penarikan Sticky + Tombol Proses Penarikan (Simulasi) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 rounded-3xl bg-void-900/95 border border-void-700/90 p-5 sm:p-6 shadow-cyan-glow space-y-5">
+        <div class="flex items-center justify-between border-b border-void-700/80 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Ringkasan Penarikan</h2>
+            <p class="text-xs text-slate-400">Hanxz Top Up • Kalkulasi Instan</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-hanxz-500/15 text-hanxz-300 border border-hanxz-500/30">
+            Simulasi
+          </span>
+        </div>
+
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>Tujuan</span>
+            <span id="sumChannel" class="font-bold text-white">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>No. Akun / HP</span>
+            <span id="sumAccount" class="font-semibold text-slate-200 text-right truncate max-w-[180px]">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>Atas Nama</span>
+            <span id="sumHolder" class="font-semibold text-slate-200 text-right truncate max-w-[180px]">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>Nominal Tarik</span>
+            <span id="sumAmount" class="font-bold text-white">Rp 0</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>Biaya Admin (Simulasi)</span>
+            <span id="sumFee" class="font-semibold text-slate-200">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Estimasi Bersih Diterima -->
+        <div class="pt-4 border-t border-void-700/80 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-slate-400">Estimasi Diterima (Simulasi)</div>
+            <div class="text-[11px] text-slate-500">Nominal dikurangi biaya admin simulasi</div>
+          </div>
+          <div id="sumNet" class="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-hanxz-400 to-neon-cyan">
+            Rp 0
+          </div>
+        </div>
+
+        <!-- Tombol Proses Penarikan (Simulasi) -->
+        <button
+          id="processWithdrawBtn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-hanxz-600 via-purple-600 to-hanxz-500 hover:from-hanxz-500 hover:to-fuchsia-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-violet-glow transition cursor-pointer"
+        >
+          Proses Penarikan (Simulasi)
+        </button>
+
+        <p class="text-[11px] text-center text-slate-500 leading-relaxed">
+          Klik tombol di atas untuk menguji pengurangan saldo simulasi, mencatat riwayat lokal, dan menampilkan struk tiruan.
+        </p>
+      </aside>
+    </div>
+
+    <!-- 5. Riwayat Penarikan Simulasi Lokal (Pencarian & Filter Status/Metode) -->
+    <section class="rounded-3xl bg-void-900/90 border border-void-700/85 p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Riwayat Penarikan (Simulasi Lokal)</h2>
+          <p class="text-xs text-slate-400">Catatan transaksi tiruan tersimpan selama sesi halaman ini dibuka.</p>
+        </div>
+
+        <!-- Pencarian & Filter Status / Metode -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            id="searchHistoryInput"
+            type="text"
+            placeholder="Cari ID, nama, atau nomor..."
+            class="px-3.5 py-2 rounded-xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-xs sm:text-sm text-white placeholder:text-slate-500 sm:w-56"
+          />
+
+          <select
+            id="methodFilterSelect"
+            aria-label="Filter metode tujuan"
+            class="px-3.5 py-2 rounded-xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-xs sm:text-sm font-medium text-slate-200 cursor-pointer"
+          >
+            <option value="ALL">Semua Metode</option>
+            <option value="DANA">DANA</option>
+            <option value="OVO">OVO</option>
+            <option value="GoPay">GoPay</option>
+            <option value="BCA">Bank BCA</option>
+            <option value="BRI">Bank BRI</option>
+            <option value="Mandiri">Bank Mandiri</option>
+          </select>
+
+          <select
+            id="statusFilterSelect"
+            aria-label="Filter status penarikan"
+            class="px-3.5 py-2 rounded-xl bg-void-950 border border-void-700 focus:border-hanxz-500 focus:ring-2 focus:ring-hanxz-500/25 outline-none text-xs sm:text-sm font-medium text-slate-200 cursor-pointer"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Berhasil (Simulasi)">Berhasil (Simulasi)</option>
+            <option value="Menunggu (Simulasi)">Menunggu (Simulasi)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[740px]">
+          <thead>
+            <tr class="border-b border-void-700/90 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              <th class="py-3 pr-4">ID &amp; Waktu</th>
+              <th class="py-3 px-4">Metode &amp; Tujuan</th>
+              <th class="py-3 px-4">Atas Nama</th>
+              <th class="py-3 px-4 text-right">Nominal Tarik</th>
+              <th class="py-3 px-4 text-right">Diterima (Simulasi)</th>
+              <th class="py-3 pl-4 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-void-800/90 text-xs sm:text-sm">
+            <!-- Diisi dinamis oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="emptyHistoryState" class="hidden py-10 text-center space-y-1">
+        <p class="text-sm font-bold text-slate-300">Tidak ada riwayat simulasi yang sesuai</p>
+        <p class="text-xs text-slate-500">Coba ubah kata kunci pencarian atau pilihan filter metode/status.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-void-800 bg-void-950 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <span class="font-bold text-slate-300">Hanxz Top Up</span> (by Hanxz) — Prototipe UI Penarikan Saldo
+      </div>
+      <div>
+        Simulasi UI Saja • Tidak Memproses Uang Asli
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Struk Simulasi -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-void-900 border border-hanxz-500/45 p-6 shadow-violet-glow space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+          Struk Simulasi • Bukan Pencairan Dana Asli
+        </span>
+        <h3 class="text-lg sm:text-xl font-extrabold text-white">Penarikan Simulasi Berhasil</h3>
+        <p id="modalTime" class="text-xs text-slate-400">-</p>
+      </div>
+
+      <div class="rounded-2xl bg-void-950 border border-void-700/80 p-4 space-y-2.5 text-xs sm:text-sm">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">ID Transaksi</span>
+          <span id="modalId" class="font-bold text-hanxz-300">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Tujuan</span>
+          <span id="modalChannel" class="font-semibold text-white">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">No. Akun / HP</span>
+          <span id="modalAccount" class="font-semibold text-slate-200 text-right">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Atas Nama</span>
+          <span id="modalHolder" class="font-semibold text-slate-200 text-right">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Nominal Tarik</span>
+          <span id="modalAmount" class="font-semibold text-white">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Biaya Admin (Simulasi)</span>
+          <span id="modalFee" class="font-semibold text-slate-200">-</span>
+        </div>
+        <div class="pt-2.5 border-t border-void-800 flex justify-between items-center">
+          <span class="font-bold text-slate-200">Estimasi Diterima</span>
+          <span id="modalNet" class="text-base sm:text-lg font-black text-neon-cyan">-</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          id="copyReceiptBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-2xl bg-void-800 hover:bg-void-700 border border-void-700 text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer"
+        >
+          Salin Struk
+        </button>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-2xl bg-hanxz-600 hover:bg-hanxz-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+        >
+          Selesai
+        </button>
+      </div>
+      <p id="copyFeedback" class="text-center text-xs text-emerald-400 hidden">Struk simulasi berhasil disalin ke clipboard.</p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Konfigurasi & State Simulasi Hanxz Top Up (100% Lokal di Browser)
+    // =========================================================================
+    const INITIAL_BALANCE = 1450000;
+    const MIN_WITHDRAW = 10000;
+
+    const CHANNELS = [
+      {
+        id: 'DANA',
+        name: 'DANA',
+        category: 'E-Wallet (Simulasi)',
+        badge: 'DN',
+        fee: 1500,
+        kind: 'ewallet',
+        label: 'Nomor DANA (08...)',
+        placeholder: 'Contoh: 081234567890'
+      },
+      {
+        id: 'OVO',
+        name: 'OVO',
+        category: 'E-Wallet (Simulasi)',
+        badge: 'OV',
+        fee: 1500,
+        kind: 'ewallet',
+        label: 'Nomor OVO (08...)',
+        placeholder: 'Contoh: 085612345678'
+      },
+      {
+        id: 'GoPay',
+        name: 'GoPay',
+        category: 'E-Wallet (Simulasi)',
+        badge: 'GP',
+        fee: 1500,
+        kind: 'ewallet',
+        label: 'Nomor GoPay (08...)',
+        placeholder: 'Contoh: 089876543210'
+      },
+      {
+        id: 'BCA',
+        name: 'BCA',
+        category: 'Bank Transfer (Simulasi)',
+        badge: 'BCA',
+        fee: 2500,
+        kind: 'bank',
+        label: 'Nomor Rekening BCA',
+        placeholder: 'Contoh: 1234567890'
+      },
+      {
+        id: 'BRI',
+        name: 'BRI',
+        category: 'Bank Transfer (Simulasi)',
+        badge: 'BRI',
+        fee: 2500,
+        kind: 'bank',
+        label: 'Nomor Rekening BRI',
+        placeholder: 'Contoh: 012301004567502'
+      },
+      {
+        id: 'Mandiri',
+        name: 'Mandiri',
+        category: 'Bank Transfer (Simulasi)',
+        badge: 'MDR',
+        fee: 2500,
+        kind: 'bank',
+        label: 'Nomor Rekening Mandiri',
+        placeholder: 'Contoh: 1370019283746'
+      }
+    ];
+
+    const INITIAL_HISTORY = [
+      {
+        id: 'HTU-SIM-301',
+        time: '28 Nov 2026, 00:15',
+        channel: 'DANA',
+        account: '081298765432',
+        holder: 'Hanxz Pratama',
+        amount: 250000,
+        fee: 1500,
+        net: 248500,
+        status: 'Berhasil (Simulasi)'
+      },
+      {
+        id: 'HTU-SIM-298',
+        time: '27 Nov 2026, 20:40',
+        channel: 'GoPay',
+        account: '085711223344',
+        holder: 'Raka Saputra',
+        amount: 100000,
+        fee: 1500,
+        net: 98500,
+        status: 'Berhasil (Simulasi)'
+      },
+      {
+        id: 'HTU-SIM-294',
+        time: '27 Nov 2026, 16:05',
+        channel: 'BCA',
+        account: '7890123456',
+        holder: 'Hanxz Pratama',
+        amount: 500000,
+        fee: 2500,
+        net: 497500,
+        status: 'Menunggu (Simulasi)'
+      }
+    ];
+
+    const state = {
+      balance: INITIAL_BALANCE,
+      channelId: CHANNELS[0].id,
+      account: '',
+      holder: '',
+      amount: 0,
+      history: INITIAL_HISTORY.map((item) => ({ ...item })),
+      lastReceiptText: ''
+    };
+
+    // Referensi DOM
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const txCountDisplay = document.getElementById('txCountDisplay');
+    const resetSimBtn = document.getElementById('resetSimBtn');
+
+    const channelGrid = document.getElementById('channelGrid');
+    const channelError = document.getElementById('channelError');
+    const targetAccountLabel = document.getElementById('targetAccountLabel');
+    const targetAccountInput = document.getElementById('targetAccountInput');
+    const targetAccountError = document.getElementById('targetAccountError');
+    const holderNameInput = document.getElementById('holderNameInput');
+    const holderNameError = document.getElementById('holderNameError');
+
+    const quickChips = document.querySelectorAll('.quick-chip');
+    const allBalanceChip = document.getElementById('allBalanceChip');
+    const customAmountInput = document.getElementById('customAmountInput');
+    const amountError = document.getElementById('amountError');
+
+    const sumChannel = document.getElementById('sumChannel');
+    const sumAccount = document.getElementById('sumAccount');
+    const sumHolder = document.getElementById('sumHolder');
+    const sumAmount = document.getElementById('sumAmount');
+    const sumFee = document.getElementById('sumFee');
+    const sumNet = document.getElementById('sumNet');
+    const processWithdrawBtn = document.getElementById('processWithdrawBtn');
+
+    const searchHistoryInput = document.getElementById('searchHistoryInput');
+    const methodFilterSelect = document.getElementById('methodFilterSelect');
+    const statusFilterSelect = document.getElementById('statusFilterSelect');
+    const historyTableBody = document.getElementById('historyTableBody');
+    const emptyHistoryState = document.getElementById('emptyHistoryState');
+
+    const receiptModal = document.getElementById('receiptModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const copyReceiptBtn = document.getElementById('copyReceiptBtn');
+    const copyFeedback = document.getElementById('copyFeedback');
+
+    function formatRupiah(val) {
+      const safe = Number.isFinite(val) ? Math.max(0, Math.floor(val)) : 0;
+      return 'Rp ' + safe.toLocaleString('id-ID');
+    }
+
+    function digitsOnly(str) {
+      return (str || '').replace(/\D/g, '');
+    }
+
+    function getActiveChannel() {
+      return CHANNELS.find((c) => c.id === state.channelId) || CHANNELS[0];
+    }
+
+    // Validasi nomor akun sesuai jenis tujuan (e-wallet 08xx atau rekening bank 8-18 digit)
+    function isValidTargetAccount(channel, rawAccount) {
+      if (!rawAccount) return false;
+      if (channel.kind === 'ewallet') {
+        return /^08\d{8,12}$/.test(rawAccount);
+      }
+      return /^\d{8,18}$/.test(rawAccount);
+    }
+
+    function renderChannels() {
+      channelGrid.innerHTML = '';
+      CHANNELS.forEach((ch) => {
+        const isSelected = ch.id === state.channelId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'text-left rounded-2xl p-3.5 border transition cursor-pointer flex items-center justify-between gap-2',
+          isSelected
+            ? 'bg-void-800 border-hanxz-400 shadow-violet-glow ring-1 ring-hanxz-400/40'
+            : 'bg-void-950/90 border-void-700/80 hover:border-hanxz-500/50 hover:bg-void-850'
+        ].join(' ');
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${
+              isSelected
+                ? 'bg-gradient-to-br from-hanxz-500 to-neon-cyan text-void-950 font-black'
+                : 'bg-void-850 text-hanxz-300 border border-void-700 font-extrabold'
+            } text-[11px] flex items-center justify-center shrink-0">
+              ${ch.badge}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-white truncate">${ch.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${ch.category}</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-neon-cyan shrink-0">+${formatRupiah(ch.fee)}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.channelId = ch.id;
+          channelError.classList.add('hidden');
+          targetAccountError.classList.add('hidden');
+          syncChannelInputMeta();
+          renderChannels();
+          syncSummary();
+        });
+
+        channelGrid.appendChild(btn);
+      });
+    }
+
+    function syncChannelInputMeta() {
+      const ch = getActiveChannel();
+      targetAccountLabel.textContent = ch.label;
+      targetAccountInput.placeholder = ch.placeholder;
+    }
+
+    function syncQuickChips() {
+      quickChips.forEach((chip) => {
+        const chipVal = Number(chip.dataset.amount);
+        const active = chipVal === state.amount;
+        chip.classList.toggle('border-hanxz-400', active);
+        chip.classList.toggle('bg-hanxz-600/25', active);
+        chip.classList.toggle('text-white', active);
+        chip.classList.toggle('shadow-violet-glow', active);
+        chip.classList.toggle('border-void-700', !active);
+        chip.classList.toggle('bg-void-950', !active);
+        chip.classList.toggle('text-slate-200', !active);
+      });
+
+      const isAllSelected = state.amount > 0 && state.amount === state.balance;
+      allBalanceChip.classList.toggle('ring-2', isAllSelected);
+      allBalanceChip.classList.toggle('ring-neon-cyan', isAllSelected);
+      allBalanceChip.classList.toggle('bg-neon-cyan/25', isAllSelected);
+    }
+
+    function syncSummary() {
+      const ch = getActiveChannel();
+      const amt = state.amount;
+      const fee = amt > 0 ? ch.fee : 0;
+      const net = amt > fee ? amt - fee : 0;
+
+      balanceDisplay.textContent = formatRupiah(state.balance);
+      txCountDisplay.textContent = `${state.history.length} Transaksi`;
+
+      sumChannel.textContent = ch.name;
+      sumAccount.textContent = state.account || '-';
+      sumHolder.textContent = state.holder.trim() || '-';
+      sumAmount.textContent = formatRupiah(amt);
+      sumFee.textContent = formatRupiah(fee);
+      sumNet.textContent = formatRupiah(net);
+    }
+
+    function clearFormErrors() {
+      [channelError, targetAccountError, holderNameError, amountError].forEach((el) => {
+        el.classList.add('hidden');
+        el.textContent = '';
+      });
+    }
+
+    function validateWithdraw() {
+      clearFormErrors();
+      const ch = getActiveChannel();
+      let valid = true;
+
+      if (!ch) {
+        channelError.textContent = 'Silakan pilih metode tujuan penarikan.';
+        channelError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!state.account) {
+        targetAccountError.textContent = ch.kind === 'ewallet'
+          ? 'Nomor HP tujuan wajib diisi.'
+          : 'Nomor rekening tujuan wajib diisi.';
+        targetAccountError.classList.remove('hidden');
+        valid = false;
+      } else if (!isValidTargetAccount(ch, state.account)) {
+        targetAccountError.textContent = ch.kind === 'ewallet'
+          ? 'Gunakan format nomor HP 08... (10–14 digit angka).'
+          : 'Gunakan nomor rekening valid (8–18 digit angka).';
+        targetAccountError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!state.holder.trim() || state.holder.trim().length < 2) {
+        holderNameError.textContent = 'Nama pemilik akun simulasi wajib diisi (minimal 2 karakter).';
+        holderNameError.classList.remove('hidden');
+        valid = false;
+      }
+
+      const totalDebit = state.amount + ch.fee;
+      if (!state.amount || state.amount <= 0) {
+        amountError.textContent = 'Pilih chip nominal atau masukkan nominal penarikan.';
+        amountError.classList.remove('hidden');
+        valid = false;
+      } else if (state.amount < MIN_WITHDRAW) {
+        amountError.textContent = `Minimal penarikan simulasi adalah ${formatRupiah(MIN_WITHDRAW)}.`;
+        amountError.classList.remove('hidden');
+        valid = false;
+      } else if (totalDebit > state.balance) {
+        amountError.textContent = `Saldo simulasi tidak mencukupi untuk nominal + biaya admin simulasi (${formatRupiah(totalDebit)}).`;
+        amountError.classList.remove('hidden');
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    function renderHistory() {
+      const kw = (searchHistoryInput.value || '').trim().toLowerCase();
+      const methodVal = methodFilterSelect.value;
+      const statusVal = statusFilterSelect.value;
+
+      const filtered = state.history.filter((row) => {
+        const matchMethod = methodVal === 'ALL' || row.channel === methodVal;
+        const matchStatus = statusVal === 'ALL' || row.status === statusVal;
+        const matchKw =
+          !kw ||
+          row.id.toLowerCase().includes(kw) ||
+          row.account.toLowerCase().includes(kw) ||
+          row.holder.toLowerCase().includes(kw) ||
+          row.channel.toLowerCase().includes(kw);
+        return matchMethod && matchStatus && matchKw;
+      });
+
+      historyTableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyHistoryState.classList.remove('hidden');
+        return;
+      }
+
+      emptyHistoryState.classList.add('hidden');
+
+      filtered.forEach((row) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-void-850/70 transition';
+
+        const isSuccess = row.status === 'Berhasil (Simulasi)';
+        const statusBadge = isSuccess
+          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+          : 'bg-amber-500/15 text-amber-300 border border-amber-400/30';
+
+        tr.innerHTML = `
+          <td class="py-3.5 pr-4 whitespace-nowrap">
+            <div class="font-bold text-white">${row.id}</div>
+            <div class="text-xs text-slate-500">${row.time}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="font-bold text-hanxz-300">${row.channel}</span>
+            <span class="text-slate-400 ml-1.5">${row.account}</span>
+          </td>
+          <td class="py-3.5 px-4 text-slate-200 font-medium whitespace-nowrap">${row.holder}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-white whitespace-nowrap">${formatRupiah(row.amount)}</td>
+          <td class="py-3.5 px-4 text-right font-bold text-neon-cyan whitespace-nowrap">${formatRupiah(row.net)}</td>
+          <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadge}">
+              ${row.status}
+            </span>
+          </td>
+        `;
+        historyTableBody.appendChild(tr);
+      });
+    }
+
+    function openReceiptModal(tx) {
+      document.getElementById('modalId').textContent = tx.id;
+      document.getElementById('modalTime').textContent = `${tx.time} • Hanxz Top Up (by Hanxz)`;
+      document.getElementById('modalChannel').textContent = tx.channel;
+      document.getElementById('modalAccount').textContent = tx.account;
+      document.getElementById('modalHolder').textContent = tx.holder;
+      document.getElementById('modalAmount').textContent = formatRupiah(tx.amount);
+      document.getElementById('modalFee').textContent = formatRupiah(tx.fee);
+      document.getElementById('modalNet').textContent = formatRupiah(tx.net);
+
+      state.lastReceiptText = [
+        '=== STRUK SIMULASI PENARIKAN HANXZ TOP UP (BY HANXZ) ===',
+        'Status: SIMULASI UI (Bukan transfer uang asli)',
+        `ID Transaksi: ${tx.id}`,
+        `Waktu: ${tx.time}`,
+        `Tujuan: ${tx.channel} (${tx.account})`,
+        `Atas Nama: ${tx.holder}`,
+        `Nominal Tarik: ${formatRupiah(tx.amount)}`,
+        `Biaya Admin (Simulasi): ${formatRupiah(tx.fee)}`,
+        `Estimasi Diterima: ${formatRupiah(tx.net)}`
+      ].join('\n');
+
+      copyFeedback.classList.add('hidden');
+      receiptModal.classList.remove('hidden');
+      receiptModal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      receiptModal.classList.add('hidden');
+      receiptModal.classList.remove('flex');
+    }
+
+    function getFormattedNow() {
+      return new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Event Listeners
+    targetAccountInput.addEventListener('input', (e) => {
+      const cleaned = digitsOnly(e.target.value);
+      state.account = cleaned;
+      e.target.value = cleaned;
+      targetAccountError.classList.add('hidden');
+      syncSummary();
+    });
+
+    holderNameInput.addEventListener('input', (e) => {
+      state.holder = e.target.value;
+      holderNameError.classList.add('hidden');
+      syncSummary();
+    });
+
+    quickChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const val = Number(chip.dataset.amount);
+        state.amount = val;
+        customAmountInput.value = val.toLocaleString('id-ID');
+        amountError.classList.add('hidden');
+        syncQuickChips();
+        syncSummary();
+      });
+    });
+
+    allBalanceChip.addEventListener('click', () => {
+      const ch = getActiveChannel();
+      const maxNetWithdrawable = Math.max(0, state.balance - ch.fee);
+      if (maxNetWithdrawable < MIN_WITHDRAW) {
+        amountError.textContent = `Saldo simulasi setelah biaya admin (${formatRupiah(ch.fee)}) di bawah batas minimal ${formatRupiah(MIN_WITHDRAW)}.`;
+        amountError.classList.remove('hidden');
+        return;
+      }
+      state.amount = state.balance;
+      customAmountInput.value = state.balance.toLocaleString('id-ID');
+      amountError.classList.add('hidden');
+      syncQuickChips();
+      syncSummary();
+    });
+
+    customAmountInput.addEventListener('input', (e) => {
+      const raw = digitsOnly(e.target.value);
+      const numeric = raw ? parseInt(raw, 10) : 0;
+      state.amount = numeric;
+      e.target.value = raw ? numeric.toLocaleString('id-ID') : '';
+      amountError.classList.add('hidden');
+      syncQuickChips();
+      syncSummary();
+    });
+
+    processWithdrawBtn.addEventListener('click', () => {
+      if (!validateWithdraw()) return;
+
+      const ch = getActiveChannel();
+      const amount = state.amount;
+      const fee = ch.fee;
+      const net = Math.max(0, amount - fee);
+      const txId = 'HTU-SIM-' + Math.floor(1000 + Math.random() * 9000);
+
+      // Kurangi saldo simulasi
+      state.balance = Math.max(0, state.balance - amount);
+
+      const newRecord = {
+        id: txId,
+        time: getFormattedNow(),
+        channel: ch.name,
+        account: state.account,
+        holder: state.holder.trim(),
+        amount,
+        fee,
+        net,
+        status: 'Berhasil (Simulasi)'
+      };
+
+      state.history.unshift(newRecord);
+      state.amount = 0;
+      customAmountInput.value = '';
+
+      syncQuickChips();
+      syncSummary();
+      renderHistory();
+      openReceiptModal(newRecord);
+    });
+
+    resetSimBtn.addEventListener('click', () => {
+      state.balance = INITIAL_BALANCE;
+      state.channelId = CHANNELS[0].id;
+      state.account = '';
+      state.holder = '';
+      state.amount = 0;
+      state.history = INITIAL_HISTORY.map((item) => ({ ...item }));
+
+      targetAccountInput.value = '';
+      holderNameInput.value = '';
+      customAmountInput.value = '';
+      searchHistoryInput.value = '';
+      methodFilterSelect.value = 'ALL';
+      statusFilterSelect.value = 'ALL';
+      clearFormErrors();
+
+      renderChannels();
+      syncChannelInputMeta();
+      syncQuickChips();
+      syncSummary();
+      renderHistory();
+    });
+
+    searchHistoryInput.addEventListener('input', renderHistory);
+    methodFilterSelect.addEventListener('change', renderHistory);
+    statusFilterSelect.addEventListener('change', renderHistory);
+
+    closeModalBtn.addEventListener('click', closeReceiptModal);
+    receiptModal.addEventListener('click', (e) => {
+      if (e.target === receiptModal) closeReceiptModal();
+    });
+
+    copyReceiptBtn.addEventListener('click', () => {
+      if (!state.lastReceiptText) return;
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = state.lastReceiptText;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'absolute';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+        copyFeedback.classList.remove('hidden');
+      } catch (err) {
+        copyFeedback.textContent = 'Gagal menyalin otomatis, silakan salin teks secara manual.';
+        copyFeedback.classList.remove('hidden');
+      }
+    });
+
+    // Inisialisasi awal UI
+    renderChannels();
+    syncChannelInputMeta();
+    syncQuickChips();
+    syncSummary();
+    renderHistory();
+  </script>
+</body>
+</html>
+```
