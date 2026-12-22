@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10131a">
+<title>Browser X</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#191e29;--text:#f4f6fb;--muted:#9ba5b7;--accent:#7c9cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 16px 12px;background:linear-gradient(145deg,#1c2740,#10131a)}
+.brand{font-size:22px;font-weight:800;letter-spacing:.5px}.brand span{color:var(--accent)}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.toolbar{display:flex;gap:8px;padding:12px;background:var(--bg);position:sticky;top:0;z-index:5}
+button{border:0;background:var(--panel);color:var(--text);border-radius:12px;padding:11px 13px;font-size:16px}
+button:active{opacity:.7}
+#address{min-width:0;flex:1;border:1px solid #30394b;border-radius:12px;background:#1a202c;color:white;padding:0 13px;font-size:14px;outline:none}
+#address:focus{border-color:var(--accent)}
+#go{background:var(--accent);color:#10131a;font-weight:700}
+#home{padding:30px 18px}
+h1{font-size:27px;margin:8px 0 5px}
+p{color:var(--muted);margin:0 0 20px}
+.search{display:flex;gap:8px;margin:20px 0}
+.search input{flex:1;min-width:0;background:var(--panel);border:1px solid #30394b;border-radius:14px;padding:15px;color:white;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--panel);border:1px solid #293143;border-radius:15px;padding:17px 14px;text-align:left}
+.tile b{display:block;margin-top:8px}.tile small{color:var(--muted)}
+#view{display:none;width:100%;height:calc(100dvh - 116px);border:0;background:white}
+#status{padding:7px 15px;color:var(--muted);font-size:11px;min-height:26px}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">BROWSER <span>X</span></div>
+  <div class="sub">Browser ringan buatan sendiri</div>
+</header>
+<div class="toolbar">
+  <button aria-label="Kembali" onclick="back()">‹</button>
+  <button aria-label="Maju" onclick="forward()">›</button>
+  <button aria-label="Beranda" onclick="showHome()">⌂</button>
+  <input id="address" placeholder="Cari atau masukkan alamat..." autocomplete="off" enterkeyhint="go">
+  <button id="go" onclick="navigate()">Go</button>
+  <button aria-label="Muat ulang" onclick="reloadPage()">↻</button>
+</div>
+<div id="status">Siap menjelajah</div>
+<main id="home">
+  <h1>Halo 👋</h1>
+  <p>Mau buka apa hari ini?</p>
+  <div class="search">
+    <input id="search" placeholder="Cari di Google..." enterkeyhint="search">
+    <button id="go" onclick="searchGoogle()">Cari</button>
+  </div>
+  <div class="grid">
+    <button class="tile" onclick="openUrl('https://www.google.com')">🔎<b>Google</b><small>Mesin pencari</small></button>
+    <button class="tile" onclick="openUrl('https://www.youtube.com')">▶️<b>YouTube</b><small>Video</small></button>
+    <button class="tile" onclick="openUrl('https://www.wikipedia.org')">📚<b>Wikipedia</b><small>Ensiklopedia</small></button>
+    <button class="tile" onclick="openUrl('https://www.chess.com')">♟️<b>Chess.com</b><small>Main catur</small></button>
+  </div>
+  <div class="note">Catatan: ini adalah prototipe berbasis HTML. Sebagian situs melarang dibuka di dalam iframe, jadi mungkin tidak tampil di sini. Untuk browser sungguhan, pembuat APK perlu menyediakan komponen WebView/native browser.</div>
+</main>
+<iframe id="view" title="Halaman web" referrerpolicy="no-referrer"></iframe>
+<script>
+const address=document.getElementById('address');
+const frame=document.getElementById('view');
+const home=document.getElementById('home');
+const statusEl=document.getElementById('status');
+let historyList=[], pos=-1;
+function normalize(v){
+  v=v.trim(); if(!v) return '';
+  if(/^(https?:\/\/)/i.test(v)) return v;
+  if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(v)) return 'https://'+v;
+  return 'https://www.google.com/search?q='+encodeURIComponent(v);
+}
+function openUrl(url, add=true){
+  const target=normalize(url); if(!target)return;
+  if(add){historyList=historyList.slice(0,pos+1);historyList.push(target);pos++}
+  address.value=target;home.style.display='none';frame.style.display='block';
+  frame.src=target;statusEl.textContent='Membuka '+target;
+}
+function navigate(){openUrl(address.value)}
+function searchGoogle(){openUrl(document.getElementById('search').value)}
+function showHome(){frame.style.display='none';frame.src='about:blank';home.style.display='block';address.value='';statusEl.textContent='Beranda'}
+function back(){if(pos>0){pos--;openUrl(historyList[pos],false)}else showHome()}
+function forward(){if(pos<historyList.length-1){pos++;openUrl(historyList[pos],false)}}
+function reloadPage(){if(frame.style.display==='block'&&frame.src)frame.src=frame.src;else showHome()}
+address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter')searchGoogle()});
+frame.addEventListener('load',()=>{if(frame.style.display==='block')statusEl.textContent='Halaman dimuat (jika situs mengizinkan iframe)'});
+</script>
+</body>
+</html>
