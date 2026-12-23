@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOKOS WORLD — Demo</title>
+<style>
+:root{--bg:#080d0b;--panel:#101a15;--panel2:#14231b;--line:#263b2e;--green:#39e58c;--muted:#91a69a;--white:#effaf3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#153323 0,#080d0b 48%);color:var(--white);font:15px Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:22px}.brand span{color:var(--green)}.demo{border:1px solid #376548;color:var(--green);border-radius:30px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:1px}
+.hero{padding:28px 0 22px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.03;margin:12px 0}.hero p{color:var(--muted);max-width:620px;line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 26px}.stat,.country,.catalog,.otp{background:linear-gradient(145deg,#14231b,#0e1712);border:1px solid var(--line);border-radius:16px;padding:16px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}.countries{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0 24px}.country{cursor:pointer;text-align:left;color:var(--white);transition:.15s}.country:hover,.country.active{border-color:var(--green);background:#183323}.flag{font-size:28px}.country b{display:block;margin:9px 0 4px}.country small{color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 12px}.sectionhead h2{margin:0;font-size:20px}.controls{display:flex;gap:9px;flex-wrap:wrap}.input,select{background:#0c1510;border:1px solid var(--line);color:var(--white);padding:11px 12px;border-radius:10px;min-width:0}.input{flex:1;min-width:180px}.catalog{padding:0;overflow:hidden}.number{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #203126}.number:last-child{border:0}.numinfo{min-width:0}.numinfo b{display:block;letter-spacing:.4px}.numinfo small{color:var(--muted)}.btn{border:0;border-radius:9px;background:var(--green);color:#062011;font-weight:900;padding:10px 13px;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.otp{margin-top:18px;display:none}.otp.show{display:block}.otpcode{font-size:30px;letter-spacing:7px;color:var(--green);font-weight:900;margin:12px 0}.notice{color:var(--muted);font-size:12px;line-height:1.5;margin-top:20px}.pill{font-size:10px;border:1px solid #356448;color:var(--green);padding:4px 7px;border-radius:20px;margin-left:7px}
+@media(max-width:600px){.wrap{padding:18px 13px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}.sectionhead{align-items:start;flex-direction:column}.number{padding:12px}.btn{padding:9px 10px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">NOKOS <span>WORLD</span></div><div class="demo">DEMO MODE</div></header>
+<section class="hero"><div class="eyebrow">INTERNATIONAL VIRTUAL NUMBER CATALOG</div><h1>Satu tempat.<br><span style="color:var(--green)">Banyak negara.</span></h1><p>Pilih negara, telusuri katalog nomor contoh, lalu coba alur OTP simulasi. Tampilan ini menggunakan data demo, bukan nomor aktif.</p></section>
+<section class="stats"><div class="stat"><small>Total katalog demo</small><strong>5.000</strong></div><div class="stat"><small>Negara</small><strong>5</strong></div><div class="stat"><small>Mode</small><strong>Simulasi</strong></div></section>
+<div class="sectionhead"><h2>Pilih negara</h2><span class="muted">1.000 nomor contoh / negara</span></div>
+<div class="countries" id="countries"></div>
+<div class="sectionhead"><h2 id="catalogTitle">Katalog nomor</h2><span class="muted" id="count"></span></div>
+<div class="controls"><input class="input" id="search" placeholder="Cari nomor contoh…"><select id="sort"><option value="all">Semua status</option><option value="available">Tersedia</option><option value="used">Sudah dipilih</option></select></div>
+<div class="catalog" id="list" style="margin-top:12px"></div>
+<section class="otp" id="otp"><div class="eyebrow">SIMULASI OTP</div><h2 style="margin:8px 0">Kode verifikasi demo</h2><div class="muted" id="otpFor"></div><div class="otpcode" id="otpCode">------</div><div class="muted">Kode contoh ini dibuat lokal untuk demo dan tidak dikirim melalui WhatsApp atau SMS.</div></section>
+<p class="notice">Catatan: Semua nomor dan kode pada website ini adalah data fiktif. Untuk layanan sungguhan, gunakan nomor yang dimiliki atau disediakan secara sah oleh penyedia telekomunikasi resmi dan integrasi SMS berizin. Jangan gunakan OTP untuk mengakses akun orang lain.</p>
+</main>
+<script>
+const countries=[
+ {id:'us',flag:'🇺🇸',name:'Nevada / USA',prefix:'+1',base:702},
+ {id:'id',flag:'🇮🇩',name:'Indonesia',prefix:'+62',base:812},
+ {id:'sa',flag:'🇸🇦',name:'Arab Saudi',prefix:'+966',base:50},
+ {id:'jp',flag:'🇯🇵',name:'Japan',prefix:'+81',base:70},
+ {id:'ca',flag:'🇨🇦',name:'Canada',prefix:'+1',base:416}
+];
+let selected='us',chosen=new Set();
+const $=id=>document.getElementById(id);
+function numberFor(c,i){let tail=String(1000000+i*7919+(c.base*113)).slice(-7);return c.prefix+' '+(c.base)+' '+tail.slice(0,3)+' '+tail.slice(3)}
+function renderCountries(){
+ $('countries').innerHTML=countries.map(c=>`<button class="country ${selected===c.id?'active':''}" data-id="${c.id}"><span class="flag">${c.flag}</span><b>${c.name}</b><small>1.000 nomor contoh</small></button>`).join('');
+ document.querySelectorAll('.country').forEach(b=>b.onclick=()=>{selected=b.dataset.id;renderCountries();renderList()});
+}
+function renderList(){
+ const c=countries.find(x=>x.id===selected),q=$('search').value.trim().toLowerCase(),status=$('sort').value;
+ $('catalogTitle').textContent='Nomor '+c.name;
+ let rows=[];
+ for(let i=0;i<1000;i++){let n=numberFor(c,i),used=chosen.has(c.id+'-'+i);if(status==='available'&&used||status==='used'&&!used)continue;if(q&&!n.toLowerCase().includes(q))continue;rows.push({i,n,used});if(rows.length>=50)break}
+ $('count').textContent='Menampilkan '+rows.length+' nomor dari 1.000';
+ $('list').innerHTML=rows.length?rows.map(r=>`<div class="number"><div class="numinfo"><b>${c.flag} ${r.n}</b><small>${r.used?'Sudah dipilih':'Nomor demo · '+(r.i+1)}</small></div><button class="btn" ${r.used?'disabled':''} data-i="${r.i}">${r.used?'Dipilih':'Pilih'}</button></div>`).join(''):'<div class="number muted">Tidak ada nomor yang cocok.</div>';
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.i)));
+}
+function choose(i){
+ const c=countries.find(x=>x.id===selected),key=c.id+'-'+i;chosen.add(key);
+ const code=String(Math.floor(100000+Math.random()*900000));
+ $('otp').classList.add('show');$('otpFor').textContent='Kode contoh untuk '+numberFor(c,i);$('otpCode').textContent=code;
+ renderList();$('otp').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('search').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
+renderCountries();renderList();
+</script></body></html>
