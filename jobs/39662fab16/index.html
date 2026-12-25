@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>EJA CRASHER</title>
+<meta name="claude:search" content="Tampilan dashboard aplikasi mobile bertema gelap-krem bernama EJA CRASHER. Berisi kartu selamat datang developer, jadwal sholat, panel dashboard status perangkat, dan halaman Tools Gateway dengan kategori Logo, Poster FT, AI Tools, Tema. Mirip template tampilan superapp Indonesia.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --cream:#F5E9D7; --ink:#15120f; --card-black:#111111;
+  --red1:#7a1120; --red2:#1a0506; --navy:#0e1a1c; --green:#19c37d;
+  --pink:#ff3d78; --blue:#2e7bff;
+  color-scheme: light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --cream:#F5E9D7; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:'Segoe UI',system-ui,sans-serif;color:var(--ink);
+  height:100%; -webkit-font-smoothing:antialiased;}
+html,body{height:100%}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cream);z-index:50}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:8px;padding:14px 12px 6px;flex-wrap:nowrap}
+body.tools-active .topbar{display:none}
+.pill{border:2px solid var(--ink);border-radius:999px;padding:8px 10px;background:var(--cream);display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:3px 4px 0 -1px rgba(0,0,0,.14)}
+.pill.icon-only{padding:9px;box-shadow:4px 5px 0 0 rgba(0,0,0,.16)}
+.pill.brand{background:#000;color:#fff;border:none;flex:1;justify-content:center;text-align:center;line-height:1.1;font-size:13px;letter-spacing:.5px}
+.spotify{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;background:#19c37d}
+.circle-ic{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* hero */
+.hero{margin:10px 14px;border-radius:22px;border:3px solid var(--ink);overflow:hidden;height:180px;
+  background:radial-gradient(120% 140% at 70% 20%, #c23b2e 0%, #5a0f12 45%, #1a0506 85%);
+  position:relative; box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* welcome card */
+.welcome{margin:14px;border-radius:22px;border:3px solid var(--ink);padding:18px 18px 22px;
+  background:linear-gradient(135deg,var(--red1),var(--red2));color:#fff;position:relative;overflow:hidden}
+.welcome-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid var(--pink);display:flex;align-items:center;justify-content:center;background:#000;font-size:10px;font-weight:800;text-align:center}
+.welcome-text{flex:1}
+.welcome-text .h1{font-size:13px;opacity:.85;margin:0 0 2px}
+.welcome-text .name{font-size:22px;font-weight:800;margin:0 0 8px}
+.badge-dev{display:inline-block;border:1.5px solid var(--pink);color:#ffb0c6;border-radius:999px;padding:3px 12px;font-size:11px;letter-spacing:1px}
+.clock{text-align:right;font-size:11px;opacity:.9}
+.clock svg{margin:4px 0 2px}
+.clock .time{font-size:17px;font-weight:800;letter-spacing:1px;color:#ffd166}
+.welcome-banner{margin-top:16px;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:10px 16px;text-align:center;font-weight:700;font-size:14px}
+
+/* dashboard dark card */
+.dash{margin:14px;border-radius:22px;border:3px solid var(--ink);background:var(--navy);color:#eee;padding:16px}
+.dash-head{display:flex;justify-content:space-between;align-items:center}
+.dash-head b{font-size:14px;letter-spacing:1px}
+.active{background:rgba(25,195,125,.15);color:var(--green);border:1px solid var(--green);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.remain{display:flex;justify-content:space-between;margin:14px 0 6px;font-size:13px}
+.remain b{color:var(--green)}
+.bar{height:7px;border-radius:999px;background:#1f2b2d;overflow:hidden}
+.bar i{display:block;height:100%;width:92%;background:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.cell{background:#fff;color:var(--ink);border-radius:12px;padding:8px 9px;border:1px solid #00000010}
+.cell .lab{font-size:9px;text-transform:uppercase;color:#777;letter-spacing:.5px}
+.cell .val{font-size:12px;font-weight:700;margin-top:2px}
+
+/* jadwal sholat */
+.sholat{margin:14px;border-radius:26px;border:3px solid var(--ink);background:#eef1f4;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.sholat-head{display:flex;justify-content:space-between;align-items:flex-start}
+.sholat-id{display:flex;gap:10px;align-items:flex-start}
+.mosque-ic{width:42px;height:42px;border-radius:14px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sholat-ttl{font-weight:800;font-size:16px;letter-spacing:.5px}
+.sholat-loc{font-size:12px;color:#555;margin-top:2px}
+.sholat-head .chip{background:#dfe3e8;border:none;color:#333}
+.sholat-countdown{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#dde5f6,#e8e1f3);border-radius:16px;padding:10px 14px;margin-top:14px;font-size:12.5px}
+.sholat-countdown .dot{width:9px;height:9px;border-radius:50%;background:#5b7fd1;box-shadow:0 0 0 4px rgba(91,127,209,.25);flex-shrink:0}
+.sholat-countdown b{color:#2550c9}
+.sholat-countdown .live{margin-left:auto;background:#d8f5e6;color:#19a463;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700}
+.sholat-times{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.stime{border:2.5px solid var(--ink);border-radius:16px;text-align:center;padding:10px 2px;font-size:11px;font-weight:700;background:var(--cream)}
+.stime .emo{font-size:17px;margin-bottom:4px}
+.stime.active{background:linear-gradient(180deg,#4FBEEB,#1C8FD6);color:#fff;border-color:var(--ink)}
+.stime.active i{display:block;width:60%;height:2px;background:#fff;margin:5px auto 0;border-radius:2px}
+.stime b{display:block;font-size:12px;margin-top:2px;font-weight:800}
+
+/* bottom nav */
+.navwrap{margin-top:auto;position:sticky;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.nav{position:relative;background:var(--cream);border:3px solid var(--ink);border-radius:30px;display:flex;justify-content:space-around;padding:12px 36px 8px;overflow:visible}
+.navnotch{position:absolute;top:-3px;width:96px;height:50px;left:16.6%;transform:translateX(-50%);transition:left .25s ease;pointer-events:none;z-index:1}
+.navnotch .erase{position:absolute;left:6px;right:6px;top:0;height:5px;background:var(--cream)}
+.navnotch svg{position:absolute;inset:0}
+.navitem{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink);background:none;border:none;flex:1}
+.navitem .ic{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;transition:all .25s}
+.navitem.active .ic{width:54px;height:54px;background:var(--ink);color:#fff;border:none;transform:translateY(-22px);box-shadow:0 6px 8px rgba(0,0,0,.22)}
+.navitem.active span{margin-top:-14px}
+
+/* tools page */
+.page{display:none}
+.page.show{display:block}
+.toolshero{margin:10px 14px;border-radius:22px;border:3px solid var(--ink);padding:20px;
+  background:radial-gradient(120% 160% at 80% 10%, #8a1e1e, #140303 70%);color:#fff;position:relative;overflow:hidden}
+.toolshero .eyebrow{font-size:12px;letter-spacing:2px;opacity:.85}
+.toolshero h2{margin:8px 0 2px;font-size:26px}
+.toolshero p{margin:0;font-size:12px;opacity:.75}
+.wrench{position:absolute;top:18px;right:18px;width:40px;height:40px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.stats3{display:flex;margin:14px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--cream)}
+.stats3 div{flex:1;text-align:center;padding:12px 4px;font-size:11px}
+.stats3 div+div{border-left:2px solid var(--ink)}
+.stats3 b{display:block;font-size:14px;margin-top:2px}
+.cat-head{display:flex;justify-content:space-between;align-items:center;margin:16px 18px 6px}
+.cat-head h3{margin:0;font-size:16px}
+.cat-head span{font-size:12px;color:#777}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 14px 20px}
+.cat{border:2.5px solid var(--ink);border-radius:20px;padding:16px;background:var(--cream);min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.cat .icon{width:40px;height:40px;border-radius:12px;background:#eadfc9;display:flex;align-items:center;justify-content:center;font-size:18px}
+.cat h4{margin:12px 0 2px;font-size:15px}
+.cat p{margin:0;font-size:11px;color:#6b6b6b}
+.cat small{font-size:10px;color:#999;margin-top:8px;display:block}
+
+.placeholder{margin:40px 20px;text-align:center;color:#8a8a8a;font-size:14px}
+
+/* QRIS */
+.qheader{display:flex;align-items:center;gap:12px;padding:14px}
+.qback{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--cream);font-size:16px}
+.qheader h3{margin:0;font-size:16px}
+.qposter{margin:0 14px;border-radius:18px;border:3px solid var(--ink);padding:18px;color:#fff;text-align:center;transition:background .3s}
+.qtitle{font-weight:800;font-size:17px;line-height:1.3}
+.qtitle span{font-size:12px;font-weight:400;opacity:.8}
+.qbox{background:#fff;color:#888;border-radius:10px;width:160px;height:160px;margin:14px auto;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden}
+.qbox canvas{width:100%;height:100%}
+.qfooter{font-size:12px;margin-top:6px}
+.qfooter #qname{font-weight:800;font-size:14px}
+.qtemplates{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 0}
+.tpl{width:auto;flex-shrink:0;border-radius:12px;border:2px solid var(--ink);background:var(--cream);font-weight:700;padding:8px 12px;font-size:11px;white-space:nowrap}
+.tpl.active{background:var(--ink);color:#fff}
+.qsteps{display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:12px;font-weight:700;text-align:left}
+.qfield{margin:10px 14px 0}
+.qfield label{font-size:11px;color:#777}
+.qfield input{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px;background:#fff}
+.qbtn{display:block;width:calc(100% - 28px);margin:12px 14px 0;background:#2563eb;color:#fff;border:none;border-radius:14px;padding:13px;font-weight:800;font-size:14px}
+.qcolors-label{margin:16px 14px 6px;font-size:12px;font-weight:700;color:#555}
+.qcolors{display:flex;gap:10px;margin:0 14px}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink)}
+.qactions{display:flex;gap:10px;margin:14px 14px 20px}
+.qactions .qbtn{margin:0;flex:1}
+.qbtn-outline{display:block;flex:1;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:11px;font-weight:800;font-size:13px}
+.cropModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px}
+.cropCard{background:var(--cream);border-radius:20px;border:3px solid var(--ink);padding:16px;width:100%;max-width:360px}
+.cropHead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.cropHead button{background:none;border:none;font-size:16px}
+.cropHint{font-size:11px;color:#777;margin:4px 0 10px}
+.cropArea{position:relative;width:100%;aspect-ratio:1/1;background:#000;border-radius:10px;overflow:hidden;touch-action:none}
+.cropArea img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cropBox{position:absolute;border:2px solid #ffd166;box-shadow:0 0 0 2000px rgba(0,0,0,.45);cursor:move}
+.cropHandle{position:absolute;right:-8px;bottom:-8px;width:18px;height:18px;border-radius:50%;background:#ffd166;border:2px solid #111;cursor:nwse-resize}
+.cropActions{display:flex;gap:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="pill icon-only">☰</div>
+    <div class="pill"><svg viewBox="0 0 24 24" width="16" height="16"><g fill="#6fa8ff"><circle cx="5" cy="14" r="1.6"/><circle cx="9" cy="9" r="1.9"/><circle cx="14" cy="6" r="1.4"/><circle cx="15" cy="12" r="2.1"/><circle cx="10" cy="16" r="1.3"/><circle cx="18" cy="10" r="1.3"/></g></svg> 29°</div>
+    <div class="pill brand">EJA<br>CRASHER</div>
+    <div class="spotify" title="Spotify">
+      <svg viewBox="0 0 24 24" width="30" height="30">
+        <path d="M6.5 9.8c3.6-1 7.7-.6 10.8 1.1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M6.8 13c2.9-.8 6.2-.5 8.8.9" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M7.2 16c2.2-.6 4.7-.4 6.6.7" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="circle-ic" title="Bantuan">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+        <path d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H7v-1a5 5 0 0 1 10 0v1h-1a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8z"/>
+      </svg>
+    </div>
+    <div class="circle-ic" title="Profil">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+        <circle cx="12" cy="10" r="3.2"/>
+        <path d="M5.5 19c1.2-3 3.9-4.6 6.5-4.6s5.3 1.6 6.5 4.6a9 9 0 0 1-13 0z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page show">
+    <div class="hero">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g1" cx="70%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#e8674a"/>
+            <stop offset="45%" stop-color="#7a1b1b"/>
+            <stop offset="100%" stop-color="#160505"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="200" fill="url(#g1)"/>
+        <circle cx="300" cy="70" r="55" fill="#ffffff10"/>
+        <path d="M0,150 Q100,100 200,150 T400,140" stroke="#ffffff22" stroke-width="3" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="welcome">
+      <div class="welcome-top">
+        <div class="avatar">X<br>GUARD</div>
+        <div class="welcome-text">
+          <p class="h1">Welcome Back!!</p>
+          <p class="name">EjAnyawit</p>
+          <span class="badge-dev">DEVELOPER</span>
+        </div>
+        <div class="clock">
+          <div id="livedate">Kamis, 24 Des 2026</div>
+          <svg id="analogclock" viewBox="0 0 100 100" width="84" height="84">
+            <circle cx="50" cy="50" r="46" fill="#1a1405" stroke="#d4a543" stroke-width="2"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#6b5323" stroke-width="1"/>
+            <line x1="4" y1="50" x2="96" y2="50" stroke="#6b5323" stroke-width="0.6"/>
+            <line x1="50" y1="4" x2="50" y2="96" stroke="#6b5323" stroke-width="0.6"/>
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#4a3a18" stroke-width="0.5"/>
+            <circle cx="50" cy="50" r="16" fill="none" stroke="#4a3a18" stroke-width="0.5"/>
+            <text x="50" y="19" text-anchor="middle" fill="#d4a543" font-size="7" font-family="monospace">12</text>
+            <text x="84" y="53" text-anchor="middle" fill="#d4a543" font-size="7" font-family="monospace">3</text>
+            <text x="50" y="86" text-anchor="middle" fill="#d4a543" font-size="7" font-family="monospace">6</text>
+            <text x="16" y="53" text-anchor="middle" fill="#d4a543" font-size="7" font-family="monospace">9</text>
+            <g fill="#d4a543">
+              <path d="M50 34 L52 42 L60 38 L54 45 L62 48 L53 49 L57 57 L50 51 L43 57 L47 49 L38 48 L46 45 L40 38 L48 42 Z"/>
+              <circle cx="50" cy="48" r="4" fill="#120d02"/>
+            </g>
+            <line id="hourhand" x1="50" y1="50" x2="50" y2="32" stroke="#d4a543" stroke-width="2.4" stroke-linecap="round"/>
+            <line id="minhand" x1="50" y1="50" x2="50" y2="22" stroke="#e8c874" stroke-width="1.6" stroke-linecap="round"/>
+            <line id="sechand" x1="50" y1="50" x2="50" y2="18" stroke="#c0392b" stroke-width="1" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="2.4" fill="#d4a543"/>
+          </svg>
+          <div class="time" id="liveclock">--:--:--</div>
+          <div>LOCAL TIME · WIB</div>
+        </div>
+      </div>
+      <div class="welcome-banner">Powered by KingDitzz</div>
+    </div>
+
+    <div class="dash">
+      <div class="dash-head"><b>▦ DASHBOARD</b><span class="active">✔ ACTIVE</span></div>
+      <div class="remain"><span>Remaining Time</span><b>26668 Days Left</b></div>
+      <div class="bar"><i></i></div>
+      <div class="grid">
+        <div class="cell"><div class="lab">Role</div><div class="val">Developer</div></div>
+        <div class="cell"><div class="lab">Expired</div><div class="val">2099-12-31</div></div>
+        <div class="cell"><div class="lab">Total User</div><div class="val">50 Users</div></div>
+        <div class="cell"><div class="lab">Device</div><div class="val">vivo V2157</div></div>
+        <div class="cell"><div class="lab">Battery</div><div class="val">54% Discharging</div></div>
+        <div class="cell"><div class="lab">Network</div><div class="val">WiFi 85%</div></div>
+        <div class="cell"><div class="lab">RAM</div><div class="val">2340/4096 MB</div></div>
+        <div class="cell"><div class="lab">Storage</div><div class="val">42GB/128GB</div></div>
+        <div class="cell"><div class="lab">System</div><div class="val">API 34</div></div>
+        <div class="cell"><div class="lab">Session</div><div class="val">750B00CC</div></div>
+        <div class="cell"><div class="lab">Conn</div><div class="val">0 Active</div></div>
+        <div class="cell"><div class="lab">Time WIB</div><div class="val" id="miniclock">--:--:--</div></div>
+      </div>
+    </div>
+
+    <div class="sholat">
+      <div class="sholat-head">
+        <div class="sholat-id">
+          <div class="mosque-ic">🕌</div>
+          <div>
+            <div class="sholat-ttl">JADWAL SHOLAT</div>
+            <div class="sholat-loc">📍 Jakarta 🔍</div>
+          </div>
+        </div>
+        <div class="chip">🔍 WILAYAH</div>
+      </div>
+      <div class="sholat-countdown">
+        <span class="dot"></span>
+        <span>⏱ Menuju Dzuhur <b>01:15:01</b></span>
+        <span class="live">● LIVE</span>
+      </div>
+      <div class="sholat-times">
+        <div class="stime active"><div class="emo">🌙</div>Subuh<b>04:15</b><i></i></div>
+        <div class="stime"><div class="emo">☀️</div>Dzuhur<b>11:56</b></div>
+        <div class="stime"><div class="emo">☁️</div>Ashar<b>15:22</b></div>
+        <div class="stime"><div class="emo">🌙</div>Maghrib<b>18:10</b></div>
+        <div class="stime"><div class="emo">🌙</div>Isya<b>19:26</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO PAGE -->
+  <div id="page-rules" class="page">
+    <div class="placeholder">Halaman Info — informasi aplikasi ada di sini.</div>
+  </div>
+
+  <!-- TOOLS PAGE -->
+  <div id="page-tools" class="page">
+    <div class="toolshero">
+      <div class="wrench">🔧</div>
+      <div class="eyebrow">X GUARDIAN TOOLS</div>
+      <h2>Tools Gateway</h2>
+      <p>Quick Actions · Kreatif · AI · Utilities</p>
+    </div>
+    <div class="stats3">
+      <div>ROLE<b>DEVELOPER</b></div>
+      <div>JUMLAH MENU<b>23 TOOLS</b></div>
+      <div>SESSION<b>READY</b></div>
+    </div>
+    <div class="cat-head"><h3>Kategori Menu</h3><span class="chip">12 Modules</span></div>
+    <div class="cats">
+      <div class="cat" onclick="showQris()" style="cursor:pointer"><div class="icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="#111"><rect x="2" y="2" width="7" height="7"/><rect x="15" y="2" width="7" height="7"/><rect x="2" y="15" width="7" height="7"/><rect x="4" y="4" width="3" height="3" fill="#eadfc9"/><rect x="17" y="4" width="3" height="3" fill="#eadfc9"/><rect x="4" y="17" width="3" height="3" fill="#eadfc9"/><rect x="12" y="2" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="15" y="12" width="2" height="2"/><rect x="18" y="15" width="2" height="2"/><rect x="12" y="18" width="2" height="2"/><rect x="15" y="18" width="2" height="2"/></svg></div><h4>QRIS</h4><p>Poster QR payment custom</p><small>1 tools</small></div>
+      <div class="cat"><div class="icon">🤖</div><h4>AI Tools</h4><p>Asisten, Code Fixer</p><small>1 tools</small></div>
+      <div class="cat"><div class="icon">🎨</div><h4>Tema</h4><p>Warna & UI</p><small>1 tools</small></div>
+      <div class="cat"><div class="icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="1.8"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="#111" stroke="none"/><path d="M21 15l-5.5-5.5a1.5 1.5 0 0 0-2 0L5 18"/></svg></div><h4>Background Apps</h4><p>Ganti latar Home & Dashboard</p><small>1 tools</small></div>
+      <div class="cat"><div class="icon">🔤</div><h4>Logo</h4><p>Buat logo custom</p><small>1 tools</small></div>
+      <div class="cat"><div class="icon">🖨️</div><h4>Poster FT</h4><p>Template poster & feed</p><small>1 tools</small></div>
+    </div>
+  </div>
+
+  <!-- QRIS PAGE -->
+  <div id="page-qris" class="page">
+    <div class="qheader">
+      <button class="qback" onclick="backFromQris()">←</button>
+      <h3>QRIS Poster</h3>
+    </div>
+    <div class="qposter" id="qposter" style="background:linear-gradient(135deg,#6a4fb3,#140a2e)">
+      <div class="qtitle">QRIS ALL PAYMENT<br><span>Tempat naro QR code lu</span></div>
+      <div class="qbox" id="qbox">
+        <canvas id="qcanvas" width="220" height="220" style="display:none"></canvas>
+        <span id="qplaceholder">FOTO QR LO</span>
+      </div>
+      <div class="qsteps"><div>📷 Scan QRIS</div><div>💰 Isi Nominal</div><div>🧾 Kirim Bukti TF</div></div>
+      <div class="qfooter"><div id="qname">Nama Toko</div><div id="qnumber"></div></div>
+    </div>
+    <div class="qtemplates">
+      <button class="tpl active" data-c="linear-gradient(135deg,#6a4fb3,#140a2e)" data-color="#7b5cff">Ungu</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#1b3fae,#030a1f)" data-color="#2f6bff">Biru</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#0d2a66,#01060f)" data-color="#1b5fd1">Biru Tua</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#d63384,#2e0618)" data-color="#ff4fa3">Pink</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#c0272d,#210303)" data-color="#e8323a">Merah</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#7a1b3a,#180208)" data-color="#b0294f">Maroon</button>
+      <button class="tpl" data-c="linear-gradient(135deg,#e07b12,#241002)" data-color="#f2a13a">Oranye</button>
+    </div>
+    <div class="qfield"><label>Nama</label><input id="inpNama" placeholder="Nama toko" oninput="updateQ()"></div>
+    <div class="qfield"><label>Nomor</label><input id="inpNomor" placeholder="Nomor" oninput="updateQ()"></div>
+    <input type="file" id="qfile" accept="image/*" style="display:none" onchange="loadQrImage(event)">
+    <button class="qbtn" onclick="document.getElementById('qfile').click()">PILIH FOTO QR</button>
+    <div class="qcolors-label">Warna Kode QR</div>
+    <div class="qcolors">
+      <button class="swatch" style="background:#000" onclick="recolorQ('#000000')"></button>
+      <button class="swatch" style="background:#1a73e8" onclick="recolorQ('#1a73e8')"></button>
+      <button class="swatch" style="background:#e53935" onclick="recolorQ('#e53935')"></button>
+      <button class="swatch" style="background:#2e7d32" onclick="recolorQ('#2e7d32')"></button>
+      <button class="swatch" style="background:#8e24aa" onclick="recolorQ('#8e24aa')"></button>
+      <button class="swatch" style="background:#f9a825" onclick="recolorQ('#f9a825')"></button>
+    </div>
+    <div class="qactions">
+      <button class="qbtn" onclick="saveQ()">SIMPAN</button>
+      <button class="qbtn" onclick="shareQ()">SHARE</button>
+    </div>
+  </div>
+
+  <!-- CROP MODAL -->
+  <div id="cropModal" class="cropModal">
+    <div class="cropCard">
+      <div class="cropHead">Potong Kotak QR Code<button onclick="closeCrop()">✕</button></div>
+      <p class="cropHint">Geser & tarik sudut kotak pas ke tepi QR hitam</p>
+      <div class="cropArea" id="cropArea">
+        <img id="cropImg">
+        <div id="cropBox" class="cropBox"><div id="cropHandle" class="cropHandle"></div></div>
+      </div>
+      <div class="cropActions">
+        <button class="qbtn-outline" onclick="centerCrop()">Pas Tengah 1:1</button>
+        <button class="qbtn" onclick="confirmCrop()">Tempel Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="navwrap">
+    <div class="nav">
+      <div class="navnotch">
+        <div class="erase"></div>
+        <svg viewBox="0 0 96 50" preserveAspectRatio="none"><path d="M0,4 C20,4 24,42 48,42 C72,42 76,4 96,4" fill="none" stroke="#15120f" stroke-width="3"/></svg>
+      </div>
+      <button class="navitem active" data-page="page-dashboard" data-idx="0">
+        <div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div>
+        <span>Dashboard</span>
+      </button>
+      <button class="navitem" data-page="page-rules" data-idx="1">
+        <div class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="7" r="1.9"/><rect x="10.3" y="10.5" width="3.4" height="8.5" rx="1.7"/></svg></div>
+        <span>Info</span>
+      </button>
+      <button class="navitem" data-page="page-tools" data-idx="2">
+        <div class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5a4.5 4.5 0 0 1-6.1 4.2L8 18.6a2 2 0 1 1-2.8-2.8l6.9-6.9A4.5 4.5 0 0 1 18 2.8l-3 3 2 2 3-3c.6.7 1 1.6 1 2.7z"/></svg></div>
+        <span>Tools</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function tick(){
+  const d = new Date();
+  const s = d.toLocaleTimeString('en-GB');
+  document.getElementById('liveclock').textContent = s;
+  const m = document.getElementById('miniclock');
+  if(m) m.textContent = s;
+  const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const dateEl = document.getElementById('livedate');
+  if(dateEl) dateEl.textContent = days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  const hh=d.getHours()%12, mm=d.getMinutes(), ss=d.getSeconds();
+  const hourDeg=(hh+mm/60)*30, minDeg=(mm+ss/60)*6, secDeg=ss*6;
+  const he=document.getElementById('hourhand'), me=document.getElementById('minhand'), se=document.getElementById('sechand');
+  if(he) he.setAttribute('transform','rotate('+hourDeg+' 50 50)');
+  if(me) me.setAttribute('transform','rotate('+minDeg+' 50 50)');
+  if(se) se.setAttribute('transform','rotate('+secDeg+' 50 50)');
+}
+tick(); setInterval(tick,1000);
+
+const navItems = document.querySelectorAll('.navitem');
+function pathForIdx(idx){
+  if(idx===0) return 'M0,4 C6,4 8,42 22,42 C44,42 50,4 92,4 L96,4';
+  if(idx===2) return 'M96,4 C90,4 88,42 74,42 C52,42 46,4 4,4 L0,4';
+  return 'M0,4 C20,4 24,42 48,42 C72,42 76,4 96,4';
+}
+function setActiveNav(btn){
+  navItems.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const idx = parseInt(btn.dataset.idx);
+  const nav = document.querySelector('.nav');
+  const notch = document.querySelector('.navnotch');
+  if(notch && nav){
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const centerX = btnRect.left - navRect.left + btnRect.width/2;
+    notch.style.left = centerX + 'px';
+    const p = notch.querySelector('path');
+    if(p) p.setAttribute('d', pathForIdx(idx));
+  }
+}
+navItems.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    setActiveNav(btn);
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+    document.getElementById(btn.dataset.page).classList.add('show');
+    document.body.classList.toggle('tools-active', btn.dataset.page === 'page-tools');
+  });
+});
+setActiveNav(document.querySelector('.navitem.active'));
+window.addEventListener('resize', ()=>{ const a=document.querySelector('.navitem.active'); if(a) setActiveNav(a); });
+
+let qrImgData = null;
+let qrisPrevPage = 'page-tools';
+function showQris(){
+  const current = document.querySelector('.page.show');
+  if(current) qrisPrevPage = current.id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('page-qris').classList.add('show');
+  document.body.classList.add('tools-active');
+}
+function backFromQris(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById(qrisPrevPage).classList.add('show');
+  document.body.classList.toggle('tools-active', qrisPrevPage === 'page-tools');
+}
+document.querySelectorAll('.tpl').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tpl').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('qposter').style.background = b.dataset.c;
+  });
+});
+function updateQ(){
+  document.getElementById('qname').textContent = document.getElementById('inpNama').value || 'Nama Toko';
+  document.getElementById('qnumber').textContent = document.getElementById('inpNomor').value;
+}
+function loadQrImage(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = document.getElementById('cropImg');
+    img.onload = function(){ openCrop(); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+let cropState = {x:20,y:20,size:100};
+function openCrop(){
+  document.getElementById('cropModal').style.display='flex';
+  setTimeout(centerCrop, 30);
+}
+function closeCrop(){ document.getElementById('cropModal').style.display='none'; }
+function centerCrop(){
+  const area = document.getElementById('cropArea');
+  const s = Math.min(area.clientWidth, area.clientHeight) * 0.7;
+  cropState = { x:(area.clientWidth-s)/2, y:(area.clientHeight-s)/2, size:s };
+  renderCropBox();
+}
+function renderCropBox(){
+  const box = document.getElementById('cropBox');
+  box.style.left = cropState.x+'px';
+  box.style.top = cropState.y+'px';
+  box.style.width = cropState.size+'px';
+  box.style.height = cropState.size+'px';
+}
+(function(){
+  const box = document.getElementById('cropBox');
+  const handle = document.getElementById('cropHandle');
+  let dragging=null, start=null;
+  box.addEventListener('pointerdown',(e)=>{
+    if(e.target===handle) return;
+    dragging='move'; start={x:e.clientX,y:e.clientY,cx:cropState.x,cy:cropState.y};
+    e.stopPropagation(); e.preventDefault();
+  });
+  handle.addEventListener('pointerdown',(e)=>{
+    dragging='resize'; start={x:e.clientX,y:e.clientY,size:cropState.size};
+    e.stopPropagation(); e.preventDefault();
+  });
+  window.addEventListener('pointermove',(e)=>{
+    if(!dragging) return;
+    const area = document.getElementById('cropArea');
+    if(dragging==='move'){
+      let nx = start.cx + (e.clientX-start.x);
+      let ny = start.cy + (e.clientY-start.y);
+      nx = Math.max(0, Math.min(nx, area.clientWidth-cropState.size));
+      ny = Math.max(0, Math.min(ny, area.clientHeight-cropState.size));
+      cropState.x=nx; cropState.y=ny;
+    } else if(dragging==='resize'){
+      let ns = start.size + (e.clientX-start.x);
+      ns = Math.max(40, Math.min(ns, Math.min(area.clientWidth-cropState.x, area.clientHeight-cropState.y)));
+      cropState.size=ns;
+    }
+    renderCropBox();
+  });
+  window.addEventListener('pointerup',()=>{ dragging=null; });
+})();
+function confirmCrop(){
+  const img = document.getElementById('cropImg');
+  const area = document.getElementById('cropArea');
+  const arImg = img.naturalWidth / img.naturalHeight;
+  let dispW, dispH;
+  if(arImg > 1){ dispW = area.clientWidth; dispH = dispW/arImg; }
+  else { dispH = area.clientHeight; dispW = dispH*arImg; }
+  const offX = (area.clientWidth-dispW)/2, offY = (area.clientHeight-dispH)/2;
+  const scale = img.naturalWidth/dispW;
+  const sx = (cropState.x-offX)*scale, sy = (cropState.y-offY)*scale, ss = cropState.size*scale;
+  const cv = document.getElementById('qcanvas');
+  const ctx = cv.getContext('2d');
+  cv.width=220; cv.height=220;
+  ctx.clearRect(0,0,220,220);
+  ctx.drawImage(img, sx, sy, ss, ss, 0,0,220,220);
+  qrImgData = ctx.getImageData(0,0,220,220);
+  cv.style.display='block';
+  document.getElementById('qplaceholder').style.display='none';
+  closeCrop();
+  const activeTpl = document.querySelector('.tpl.active');
+  if(activeTpl) recolorQ(activeTpl.dataset.color);
+}
+function hexToRgb(hex){
+  const v = parseInt(hex.slice(1),16);
+  return {r:(v>>16)&255, g:(v>>8)&255, b:v&255};
+}
+function recolorQ(color){
+  if(!qrImgData){ alert('Pilih foto QR dulu ya'); return; }
+  const cv = document.getElementById('qcanvas');
+  const ctx = cv.getContext('2d');
+  const src = qrImgData;
+  const out = ctx.createImageData(src.width, src.height);
+  const rgb = hexToRgb(color);
+  for(let i=0;i<src.data.length;i+=4){
+    const r=src.data[i], g=src.data[i+1], b=src.data[i+2], a=src.data[i+3];
+    const lum = (r+g+b)/3;
+    if(lum < 140){ out.data[i]=rgb.r; out.data[i+1]=rgb.g; out.data[i+2]=rgb.b; out.data[i+3]=a; }
+    else { out.data[i]=255; out.data[i+1]=255; out.data[i+2]=255; out.data[i+3]=a; }
+  }
+  ctx.putImageData(out,0,0);
+}
+function saveQ(){
+  const cv = document.getElementById('qcanvas');
+  if(cv.style.display==='none'){ alert('Pilih foto QR dulu ya'); return; }
+  const a = document.createElement('a');
+  a.download = 'qris-poster.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+}
+function shareQ(){
+  const cv = document.getElementById('qcanvas');
+  if(cv.style.display==='none'){ alert('Pilih foto QR dulu ya'); return; }
+  cv.toBlob(function(blob){
+    if(navigator.share){
+      try{
+        const file = new File([blob], 'qris.png', {type:'image/png'});
+        navigator.share({files:[file], title:'QRIS'}).catch(()=>{});
+      }catch(err){
+        const a=document.createElement('a'); a.download='qris-poster.png'; a.href=URL.createObjectURL(blob); a.click();
+      }
+    } else {
+      const a=document.createElement('a'); a.download='qris-poster.png'; a.href=URL.createObjectURL(blob); a.click();
+    }
+  });
+}
+</script>
+</body>
+</html>
