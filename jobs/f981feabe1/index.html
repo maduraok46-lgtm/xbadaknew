@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d0b">
+<title>NAW HTML TO APK</title>
+<style>
+:root{color-scheme:dark;--bg:#080d0b;--panel:#111a15;--line:#24352a;--green:#21d477;--muted:#9aaca0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#173b28 0,transparent 45%),var(--bg);color:#f3fff6;font:15px system-ui,Arial,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:24px 16px 48px}.brand{text-align:center;padding:22px 0 26px}.logo{width:66px;height:66px;border-radius:20px;background:linear-gradient(145deg,#26e181,#087a42);display:grid;place-items:center;margin:0 auto 13px;font-size:30px;font-weight:900;color:#041b0d;box-shadow:0 10px 35px #16c66b33}
+h1{font-size:26px;margin:0;letter-spacing:.4px}h1 span{color:var(--green)}.sub{color:var(--muted);margin:7px 0 0;font-size:13px}
+.card{background:linear-gradient(160deg,#131e17,#0e1511);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 8px 25px #0003}
+h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:9px}.num{width:25px;height:25px;border-radius:8px;background:#173c29;color:var(--green);display:grid;place-items:center;font-size:12px}
+label{display:block;color:#d6e7db;font-size:13px;margin:12px 0 7px}input,textarea{width:100%;border:1px solid #304438;background:#09110c;color:white;border-radius:11px;padding:12px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--green)}textarea{min-height:170px;resize:vertical;font:13px ui-monospace,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;border:1px solid var(--line);border-radius:10px;background:#0a120d;color:#b7c9bd;padding:10px;cursor:pointer}.tab.active{border-color:var(--green);color:var(--green);background:#102719}
+.filebox{border:1px dashed #41624b;border-radius:12px;padding:18px;text-align:center;color:var(--muted)}input[type=file]{padding:9px;font-size:13px}
+.iconrow{display:flex;gap:14px;align-items:center}.iconpreview{width:64px;height:64px;border-radius:16px;background:#1b3022;object-fit:cover;border:1px solid #355540;display:grid;place-items:center;color:var(--green);font-size:23px;flex-shrink:0}
+button{cursor:pointer;border:0;font:inherit}.primary{width:100%;padding:15px;border-radius:12px;background:linear-gradient(90deg,#20c96f,#36e68b);color:#042110;font-weight:800;font-size:15px;margin-top:12px}.secondary{background:#17251b;color:#d9f5e2;border:1px solid #34523d;padding:11px 13px;border-radius:10px}
+.preview{width:100%;height:330px;border:1px solid var(--line);border-radius:12px;background:white}.hint{font-size:12px;color:var(--muted);line-height:1.55}.status{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#132c1c;color:#aef2c7;font-size:13px;line-height:1.5}.warn{background:#302719;color:#ffdda0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+footer{text-align:center;color:#718579;font-size:12px;padding:20px 0}
+@media(max-width:520px){.row{grid-template-columns:1fr}.wrap{padding:14px 12px 32px}.card{padding:15px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand">
+ <div class="logo">N</div>
+ <h1>NAW <span>HTML TO APK</span></h1>
+ <p class="sub">Ubah website HTML menjadi proyek aplikasi Android</p>
+</header>
+
+<section class="card">
+ <h2><span class="num">1</span> Masukkan HTML</h2>
+ <div class="tabs">
+  <button class="tab active" id="pasteTab" type="button">Tempel kode HTML</button>
+  <button class="tab" id="fileTab" type="button">Pilih file HTML</button>
+ </div>
+ <div id="pasteArea"><label for="htmlCode">Kode HTML</label><textarea id="htmlCode" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body>&#10;    <h1>Halo dunia!</h1>&#10;  </body>&#10;</html>"></textarea></div>
+ <div id="fileArea" class="filebox" hidden>
+  <div style="font-size:28px">📄</div><strong>Pilih file .html dari perangkat</strong>
+  <input type="file" id="htmlFile" accept=".html,.htm,text/html">
+  <p class="hint">Pilih file HTML dari penyimpanan HP atau komputer.</p>
+ </div>
+ <div class="actions"><button class="secondary" id="previewBtn" type="button">Lihat preview HTML</button></div>
+</section>
+
+<section class="card">
+ <h2><span class="num">2</span> Identitas aplikasi</h2>
+ <label for="appName">Nama aplikasi</label><input id="appName" maxlength="40" value="NAW APP" placeholder="Contoh: Aplikasi Saya">
+ <label for="packageName">Package name</label><input id="packageName" value="com.naw.app" placeholder="com.nama.aplikasi">
+ <div class="row">
+  <div><label for="version">Versi</label><input id="version" value="1.0" placeholder="1.0"></div>
+  <div><label for="versionCode">Version code</label><input id="versionCode" type="number" min="1" value="1"></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2><span class="num">3</span> Ikon / profil aplikasi</h2>
+ <div class="iconrow">
+  <img id="iconPreview" class="iconpreview" alt="Preview ikon" src="">
+  <div style="flex:1"><label for="iconFile" style="margin-top:0">Pilih gambar ikon</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="hint">Gunakan PNG/JPG persegi agar ikon terlihat rapi.</p></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2><span class="num">4</span> Preview & siapkan proyek</h2>
+ <iframe class="preview" id="preview" title="Preview HTML" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+ <p class="hint">Preview berjalan di dalam browser. Periksa tampilan sebelum menyiapkan proyek.</p>
+ <button class="primary" id="buildBtn" type="button">SIAPKAN PROYEK APK</button>
+ <div class="status" id="status"></div>
+ <div class="actions" id="downloads" hidden>
+  <button class="secondary" id="downloadHtml" type="button">Unduh HTML</button>
+  <button class="secondary" id="downloadConfig" type="button">Unduh konfigurasi</button>
+  <button class="secondary" id="downloadIcon" type="button" hidden>Unduh ikon</button>
+ </div>
+</section>
+
+<section class="card">
+ <h2>⚙️ Tentang pembuatan APK</h2>
+ <p class="hint">Website ini menyiapkan HTML, ikon, dan konfigurasi aplikasi. Untuk menghasilkan file <b>.APK</b> yang benar-benar bisa diinstal, proyek harus dikirim ke layanan build Android (misalnya backend berbasis Capacitor/Android SDK). Proses build dan penandatanganan APK belum tersedia di halaman mandiri ini. Jangan masukkan HTML atau file yang tidak kamu percaya.</p>
+</section>
+<footer>NAW HTML TO APK · Buat proyek aplikasi Android milikmu</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let source='',iconBlob=null,iconName='app-icon.png';
+function setSource(s){source=s;$('htmlCode').value=s;updatePreview()}
+function updatePreview(){const s=source||$('htmlCode').value||'<h2 style="font-family:Arial">Preview HTML kamu akan tampil di sini</h2>';$('preview').srcdoc=s}
+$('pasteTab').onclick=()=>{ $('pasteTab').classList.add('active');$('fileTab').classList.remove('active');$('pasteArea').hidden=false;$('fileArea').hidden=true;source=$('htmlCode').value;};
+$('fileTab').onclick=()=>{ $('fileTab').classList.add('active');$('pasteTab').classList.remove('active');$('pasteArea').hidden=true;$('fileArea').hidden=false;};
+$('htmlCode').addEventListener('input',()=>{source=$('htmlCode').value});
+$('htmlFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;setSource(await f.text());$('status').style.display='block';$('status').textContent='File dimuat: '+f.name;});
+$('previewBtn').onclick=()=>{source=$('htmlCode').value||source;updatePreview();$('preview').scrollIntoView({behavior:'smooth',block:'center'});};
+$('iconFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;iconBlob=f;iconName=f.name;$('iconPreview').src=URL.createObjectURL(f);$('iconPreview').style.display='block';});
+function download(name,blob){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('buildBtn').onclick=()=>{
+ const name=$('appName').value.trim(),pkg=$('packageName').value.trim(),version=$('version').value.trim(),code=Number($('versionCode').value);
+ source=$('htmlCode').value||source;
+ const status=$('status');status.style.display='block';$('downloads').hidden=true;
+ if(!source.trim()){status.className='status warn';status.textContent='Masukkan kode HTML atau pilih file HTML terlebih dahulu.';return}
+ if(!name||!/^([a-zA-Z][a-zA-Z0-9_]*\\.)+[a-zA-Z][a-zA-Z0-9_]*$/.test(pkg)||!version||!Number.isInteger(code)||code<1){status.className='status warn';status.textContent='Periksa nama aplikasi, package name (contoh com.naw.app), versi, dan version code.';return}
+ const config={appName:name,packageName:pkg,versionName:version,versionCode:code,entryFile:'index.html',iconFile:iconBlob?'app-icon.'+(iconName.split('.').pop()||'png'):'',platform:'android',createdAt:new Date().toISOString(),note:'Konfigurasi proyek. APK perlu dibangun dan ditandatangani menggunakan backend Android.'};
+ window.projectConfig=config;
+ status.className='status';status.textContent='Data proyek siap. Unduh HTML dan konfigurasi di bawah. Ini belum merupakan file APK.';
+ $('downloads').hidden=false;$('downloadIcon').hidden=!iconBlob;
+};
+$('downloadHtml').onclick=()=>download('index.html',new Blob([source||$('htmlCode').value],{type:'text/html'}));
+$('downloadConfig').onclick=()=>download('app-config.json',new Blob([JSON.stringify(window.projectConfig,null,2)],{type:'application/json'}));
+$('downloadIcon').onclick=()=>{if(iconBlob)download('app-icon.'+(iconName.split('.').pop()||'png'),iconBlob)};
+updatePreview();
+</script>
+</body></html>
