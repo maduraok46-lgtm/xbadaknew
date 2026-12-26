@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokoSim - Simulasi Trading & Belanja</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #0b0e11;
+      color: #eaecef;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #181a20;
+      border: 1px solid #2b3139;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { color: #848e9c; font-size: 12px; }
+    .brand { font-weight: 800; font-size: 17px; color: #fcd535; }
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #2b3139;
+      background: #0b0e11;
+      color: #eaecef;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: #052e16;
+      color: #0ecb81;
+      border-color: #0ecb81;
+    }
+    .pool-btn {
+      background: rgba(14, 203, 129, 0.14);
+      border: 1px solid rgba(14, 203, 129, 0.45);
+      color: #0ecb81;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      text-align: right;
+    }
+    .pool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    canvas {
+      width: 100%;
+      height: 185px;
+      background: #0b0e11;
+      border: 1px solid #2b3139;
+      border-radius: 10px;
+      display: block;
+      margin-top: 8px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .stat {
+      background: #0b0e11;
+      border: 1px solid #2b3139;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .stat strong { display: block; font-size: 13px; margin-top: 2px; }
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0b0e11;
+      border: 1px solid #2b3139;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .stepper button {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: #2b3139; color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .stepper input {
+      width: 100%; text-align: center; background: transparent; border: none;
+      color: #fff; font-weight: 700; font-size: 13px; outline: none;
+    }
+    .trade-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-sell {
+      background: #f6465d; color: #fff; border: none; border-radius: 10px;
+      padding: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-buy {
+      background: #0ecb81; color: #052e16; border: none; border-radius: 10px;
+      padding: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-sec {
+      background: #0b0e11; color: #eaecef; border: 1px solid #2b3139;
+      border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: #0b0e11;
+      border: 1px solid #2b3139;
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    .table-wrap { max-height: 190px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 5px; border-bottom: 1px solid #2b3139; text-align: left; }
+    th { color: #848e9c; position: sticky; top: 0; background: #181a20; }
+    .up { color: #0ecb81; font-weight: 700; }
+    .down { color: #f6465d; font-weight: 700; }
+    .err { color: #f87171; font-size: 12px; min-height: 16px; margin-top: 6px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: #181a20; border: 1px solid #2b3139;
+      border-radius: 14px; padding: 16px;
+    }
+    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .catalog-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #0b0e11; border: 1px solid #2b3139; border-radius: 10px;
+      padding: 9px 10px; margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="brand">TokoSim</div>
+          <div class="muted">Simulasi Trading & Belanja (Non-Riil)</div>
+        </div>
+        <div class="row">
+          <button id="simModeBtn" class="pill" type="button" onclick="toggleSimMode()">Mode: Normal</button>
+          <button class="pill" type="button" onclick="resetAppState()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart & Pool Hijau -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="muted">BTC/IDR (Simulasi)</div>
+          <div id="priceText" style="font-size:20px;font-weight:800;">Rp 0</div>
+          <div id="poolFlowText" class="muted">Pool Hijau siap ditarik</div>
+        </div>
+        <button id="poolBtn" class="pool-btn" type="button" onclick="openPoolModal()">
+          <div style="font-size:10px;opacity:0.85;">POOL HIJAU → DOMPET</div>
+          <div id="poolText">Rp 0</div>
+        </button>
+      </div>
+
+      <canvas id="chart"></canvas>
+
+      <div class="stats">
+        <div class="stat"><span class="muted">Saldo Dompet</span><strong id="usdText">Rp 0</strong></div>
+        <div class="stat"><span class="muted">Aset BTC</span><strong id="btcText">0.000000</strong></div>
+        <div class="stat"><span class="muted">Estimasi Nilai</span><strong id="eqText">Rp 0</strong></div>
+      </div>
+
+      <div class="stepper-row">
+        <div class="stepper">
+          <button type="button" onclick="stepDuration(-1)">-</button>
+          <span id="durText" style="font-size:12px;font-weight:700;">1.5s / tick</span>
+          <button type="button" onclick="stepDuration(1)">+</button>
+        </div>
+        <div class="stepper">
+          <button type="button" onclick="stepAmount(-50000)">-</button>
+          <input id="amountInput" type="number" min="1000" step="10000" value="100000" />
+          <button type="button" onclick="stepAmount(50000)">+</button>
+        </div>
+      </div>
+
+      <div class="trade-btns">
+        <button class="btn-sell" type="button" onclick="sellAllBtc()">↓ TURUN / JUAL</button>
+        <button class="btn-buy" type="button" onclick="buyBtc()">↑ NAIK / BELI</button>
+      </div>
+      <div id="tradeError" class="err"></div>
+    </div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong style="font-size:14px;">Riwayat Transaksi</strong>
+        <span id="txCount" class="muted">0 item</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>Aksi</th><th>Harga</th><th>BTC</th><th>Total IDR</th></tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Belanja Bebas (Simulasi) -->
+    <div class="card">
+      <strong style="font-size:14px;display:block;margin-bottom:8px;">Belanja Bebas (Simulasi)</strong>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px;margin-bottom:6px;">
+        <input id="customName" type="text" placeholder="Nama barang (mis. Rumah, Mobil)" />
+        <input id="customPrice" type="number" min="1" step="1000" placeholder="Harga IDR" />
+        <button class="btn-buy" type="button" style="padding:8px 12px;" onclick="buyCustomItem()">Beli</button>
+      </div>
+      <div id="shopError" class="err"></div>
+
+      <div id="catalogList"></div>
+
+      <div class="muted" style="margin:10px 0 6px;">Milik Kamu (Tersimpan)</div>
+      <div id="ownedList"></div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-sec" type="button" onclick="exportJsonFile()">Export JSON</button>
+        <label class="btn-sec">
+          Import JSON
+          <input type="file" accept="application/json,.json" onchange="importJsonFile(event)" style="display:none;" />
+        </label>
+        <button class="btn-sec" type="button" onclick="openJsonModal()">Salin / Tempel JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tarik Pool Hijau ke Dompet -->
+  <div id="poolModal" class="modal-backdrop">
+    <div class="modal">
+      <strong style="font-size:15px;">Masukkan Pool Hijau ke Dompet</strong>
+      <div class="muted" style="margin-top:4px;">Tersedia di pool: <span id="modalPoolAvail">Rp 0</span></div>
+      <input id="poolTransferInput" type="number" min="1" step="1000" style="margin-top:10px;" />
+      <div class="chip-row">
+        <button class="btn-sec" type="button" onclick="setPoolPct(0.25)">25%</button>
+        <button class="btn-sec" type="button" onclick="setPoolPct(0.5)">50%</button>
+        <button class="btn-sec" type="button" onclick="setPoolPct(0.75)">75%</button>
+        <button class="btn-sec" type="button" onclick="setPoolPct(1)">Max</button>
+      </div>
+      <div id="poolModalErr" class="err"></div>
+      <div class="row" style="margin-top:10px;justify-content:flex-end;">
+        <button class="btn-sec" type="button" onclick="closePoolModal()">Batal</button>
+        <button class="btn-buy" type="button" style="padding:8px 14px;" onclick="confirmPoolTransfer()">Masuk Dompet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cadangan Copy/Paste JSON -->
+  <div id="jsonModal" class="modal-backdrop">
+    <div class="modal">
+      <strong style="font-size:15px;">Cadangan Data (Copy / Paste JSON)</strong>
+      <textarea id="jsonTextarea" rows="7" style="margin-top:8px;font-family:monospace;font-size:11px;"></textarea>
+      <div id="jsonModalErr" class="err"></div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end;">
+        <button class="btn-sec" type="button" onclick="copyJsonText()">Salin</button>
+        <button class="btn-buy" type="button" style="padding:8px 12px;" onclick="applyJsonText()">Terapkan</button>
+        <button class="btn-sec" type="button" onclick="closeJsonModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tokosim_full_v1';
+    const maxPoints = 40;
+    const durations = [800, 1500, 3000, 5000];
+    let durIdx = 1;
+
+    let price = 1500000000;
+    let prevPrice = price;
+    let usd = 15000000;
+    let btc = 0;
+    let greenPool = 0;
+    let lastBuyPrice = null;
+    let alwaysProfitMode = false;
+    let priceHistory = Array.from({ length: maxPoints }, () => price);
+    let transactions = [];
+    let purchases = [];
+
+    const catalogItems = [
+      { id: 'coffee', name: 'Kopi Spesialti', category: 'Kuliner', price: 45000 },
+      { id: 'flight', name: 'Tiket Pesawat Domestik', category: 'Travel', price: 1850000 },
+      { id: 'car', name: 'Mobil City Car (Simulasi)', category: 'Otomotif', price: 210000000 },
+      { id: 'house', name: 'Rumah Minimalis (Simulasi)', category: 'Properti', price: 850000000 }
+    ];
+
+    const fmtIdr = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          price, prevPrice, usd, btc, greenPool, lastBuyPrice, alwaysProfitMode, durIdx,
+          priceHistory: priceHistory.slice(-maxPoints),
+          transactions: transactions.slice(0, 200),
+          purchases: purchases.slice(0, 200),
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (typeof d.price === 'number') price = d.price;
+        if (typeof d.prevPrice === 'number') prevPrice = d.prevPrice;
+        if (typeof d.usd === 'number') usd = d.usd;
+        if (typeof d.btc === 'number') btc = d.btc;
+        if (typeof d.greenPool === 'number') greenPool = Math.max(0, d.greenPool);
+        if (typeof d.lastBuyPrice === 'number' || d.lastBuyPrice === null) lastBuyPrice = d.lastBuyPrice;
+        if (typeof d.alwaysProfitMode === 'boolean') alwaysProfitMode = d.alwaysProfitMode;
+        if (typeof d.durIdx === 'number' && durations[d.durIdx]) durIdx = d.durIdx;
+        if (Array.isArray(d.priceHistory) && d.priceHistory.length) priceHistory = d.priceHistory.slice(-maxPoints);
+        if (Array.isArray(d.transactions)) transactions = d.transactions.slice(0, 200);
+        if (Array.isArray(d.purchases)) purchases = d.purchases.slice(0, 200);
+      } catch (_) {}
+    }
+
+    function resetAppState() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    function toggleSimMode() {
+      alwaysProfitMode = !alwaysProfitMode;
+      saveAppState();
+      render();
+    }
+
+    function stepDuration(delta) {
+      durIdx = Math.max(0, Math.min(durations.length - 1, durIdx + delta));
+      restartTimer();
+      saveAppState();
+      render();
+    }
+
+    function stepAmount(delta) {
+      const el = document.getElementById('amountInput');
+      const next = Math.max(1000, (parseFloat(el.value) || 0) + delta);
+      el.value = next;
+    }
+
+    function addTx(type, txPrice, txBtc, totalIdr) {
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      transactions.unshift({ time, type, price: txPrice, btc: txBtc, total: totalIdr });
+    }
+
+    function buyBtc() {
+      const errEl = document.getElementById('tradeError');
+      const spend = parseFloat(document.getElementById('amountInput').value);
+      if (!spend || spend <= 0 || spend > usd) {
+        errEl.textContent = 'Nominal IDR tidak valid atau melebihi saldo dompet.';
+        return;
+      }
+      errEl.textContent = '';
+      const bought = spend / price;
+      btc += bought;
+      usd -= spend;
+      lastBuyPrice = price;
+      addTx('BELI', price, bought, spend);
+      saveAppState();
+      render();
+    }
+
+    function sellAllBtc() {
+      const errEl = document.getElementById('tradeError');
+      if (btc <= 0) {
+        errEl.textContent = 'Tidak ada aset BTC untuk dijual.';
+        return;
+      }
+      errEl.textContent = '';
+      const effectivePrice = alwaysProfitMode && lastBuyPrice ? Math.max(price, lastBuyPrice * 1.015) : price;
+      const earned = btc * effectivePrice;
+      const sold = btc;
+      usd += earned;
+      btc = 0;
+      lastBuyPrice = null;
+      addTx('JUAL', effectivePrice, sold, earned);
+      saveAppState();
+      render();
+    }
+
+    function openPoolModal() {
+      if (greenPool <= 0) return;
+      document.getElementById('modalPoolAvail').textContent = fmtIdr(greenPool);
+      document.getElementById('poolTransferInput').value = Math.floor(greenPool);
+      document.getElementById('poolModalErr').textContent = '';
+      document.getElementById('poolModal').classList.add('open');
+    }
+
+    function closePoolModal() {
+      document.getElementById('poolModal').classList.remove('open');
+    }
+
+    function setPoolPct(pct) {
+      document.getElementById('poolTransferInput').value = Math.floor(greenPool * pct);
+    }
+
+    function confirmPoolTransfer() {
+      const amt = parseFloat(document.getElementById('poolTransferInput').value);
+      const errEl = document.getElementById('poolModalErr');
+      if (!amt || amt <= 0 || amt > greenPool) {
+        errEl.textContent = 'Masukkan nominal yang valid dan tidak melebihi pool.';
+        return;
+      }
+      greenPool -= amt;
+      usd += amt;
+      addTx('POOL→DOMPET', price, 0, amt);
+      closePoolModal();
+      saveAppState();
+      render();
+    }
+
+    function recordPurchase(name, category, itemPrice) {
+      const errEl = document.getElementById('shopError');
+      if (!name || !itemPrice || itemPrice <= 0) {
+        errEl.textContent = 'Isi nama barang dan harga IDR yang valid.';
+        return false;
+      }
+      if (itemPrice > usd) {
+        errEl.textContent = 'Saldo dompet tidak cukup.';
+        return false;
+      }
+      errEl.textContent = '';
+      usd -= itemPrice;
+      purchases.unshift({
+        name, category, price: itemPrice,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+      addTx('BELANJA', itemPrice, 0, itemPrice);
+      saveAppState();
+      render();
+      return true;
+    }
+
+    function buyCustomItem() {
+      const nameEl = document.getElementById('customName');
+      const priceEl = document.getElementById('customPrice');
+      const ok = recordPurchase(nameEl.value.trim(), 'Bebas', parseFloat(priceEl.value));
+      if (ok) { nameEl.value = ''; priceEl.value = ''; }
+    }
+
+    function buyCatalogItem(id) {
+      const item = catalogItems.find((x) => x.id === id);
+      if (item) recordPurchase(item.name, item.category, item.price);
+    }
+
+    function exportJsonFile() {
+      saveAppState();
+      const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tokosim-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJsonFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          loadAppState();
+          restartTimer();
+          render();
+        } catch (_) {
+          document.getElementById('shopError').textContent = 'File JSON tidak valid.';
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openJsonModal() {
+      saveAppState();
+      document.getElementById('jsonTextarea').value = localStorage.getItem(STORAGE_KEY) || '{}';
+      document.getElementById('jsonModalErr').textContent = '';
+      document.getElementById('jsonModal').classList.add('open');
+    }
+
+    function closeJsonModal() {
+      document.getElementById('jsonModal').classList.remove('open');
+    }
+
+    function copyJsonText() {
+      const ta = document.getElementById('jsonTextarea');
+      ta.select();
+      navigator.clipboard?.writeText(ta.value).catch(() => {});
+    }
+
+    function applyJsonText() {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        loadAppState();
+        restartTimer();
+        closeJsonModal();
+        render();
+      } catch (_) {
+        document.getElementById('jsonModalErr').textContent = 'JSON tidak valid.';
+      }
+    }
+
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+
+    function drawChart() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const min = Math.mi
