@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>ZERO99 — Dashboard Transaksi</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--line:#542033;--red:#ed1748;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f7;font:15px Arial,sans-serif;padding:16px}
+main{max-width:720px;margin:auto}header,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+header{background:linear-gradient(130deg,#290814,#111)}h1{margin:0;color:var(--red);font-size:24px}header p,.muted,.note{color:var(--muted);font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#101010;border:1px solid #38202a;border-radius:12px;padding:14px}.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;color:var(--red);font-size:23px;margin-top:8px;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0 0 14px}label{display:block;color:#bbb;font-size:13px;margin:9px 0 5px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #633044;background:#090909;color:white;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#c90d3d;color:white;font-weight:bold;margin-top:12px;font-size:15px}
+button.alt{background:#292329;border:1px solid #5b3945}.bar{height:12px;background:#333;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:var(--red)}
+.item{padding:11px 0;border-bottom:1px solid #30242a;font-size:13px;overflow-wrap:anywhere}.item:last-child{border:0}
+footer{text-align:center;color:#777;font-size:11px;padding:10px}
+</style>
+</head>
+<body><main>
+<header><h1>ZERO99 DASHBOARD</h1><p>BLACK & CRIMSON • PENCATATAN TRANSAKSI</p></header>
+<section class="grid">
+ <div class="metric"><span>LIMIT HARIAN</span><strong>100</strong></div>
+ <div class="metric"><span>NILAI PER TRANSAKSI</span><strong>Rp4.000</strong></div>
+ <div class="metric"><span>TRANSAKSI HARI INI</span><strong id="used">0</strong></div>
+ <div class="metric"><span>TOTAL NILAI TERCATAT</span><strong id="total">Rp0</strong></div>
+</section>
+<section class="card"><h2>Kuota harian</h2><div class="bar"><div class="fill" id="fill"></div></div><div class="muted" id="left">Sisa kuota: 100</div></section>
+<section class="card">
+ <h2>Catat transaksi</h2>
+ <label for="ref">Nama / kode referensi transaksi</label>
+ <input id="ref" maxlength="70" placeholder="Contoh: TRX-001">
+ <label for="status">Status</label>
+ <select id="status"><option value="Menunggu">Menunggu</option><option value="Selesai">Selesai</option><option value="Ditolak">Ditolak</option></select>
+ <button id="add">SIMPAN CATATAN</button>
+ <p class="note">Gunakan hanya untuk mencatat transaksi yang sah. Aplikasi ini tidak terhubung ke Zero99, tidak membuat/menyetor akun Gmail, dan tidak meminta atau menyimpan alamat Gmail, password, maupun OTP.</p>
+</section>
+<section class="card"><h2>Riwayat hari ini</h2><div id="history" class="muted">Belum ada catatan.</div><button class="alt" id="reset">RESET DATA LOKAL HARI INI</button></section>
+<footer>Data tersimpan hanya di browser/perangkat ini. Bukan saldo resmi atau sistem pembayaran.</footer>
+</main>
+<script>
+"use strict";
+const LIMIT=100,PRICE=4000,KEY="zero99_safe_ledger_v1";
+const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+function read(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){d=null}if(!d||d.date!==dateKey()||!Array.isArray(d.rows)){d={date:dateKey(),rows:[]};write(d)}return d}
+function write(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const d=read(),n=d.rows.length;document.getElementById("used").textContent=n;document.getElementById("total").textContent="Rp"+(n*PRICE).toLocaleString("id-ID");document.getElementById("left").textContent="Sisa kuota: "+(LIMIT-n);document.getElementById("fill").style.width=(n/LIMIT*100)+"%";document.getElementById("add").disabled=n>=LIMIT;document.getElementById("history").innerHTML=n?d.rows.slice().reverse().map(x=>'<div class="item">'+esc(x.time)+' — '+esc(x.ref)+' — '+esc(x.status)+' — Rp4.000</div>').join(""):"Belum ada catatan."}
+document.getElementById("add").addEventListener("click",()=>{const ref=document.getElementById("ref").value.trim();if(!ref){alert("Isi nama atau kode referensi.");return}const d=read();if(d.rows.length>=LIMIT){alert("Kuota 100 catatan hari ini tercapai.");return}d.rows.push({ref,status:document.getElementById("status").value,time:new Date().toLocaleTimeString("id-ID")});write(d);document.getElementById("ref").value="";render()});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Hapus semua catatan lokal hari ini?")){write({date:dateKey(),rows:[]});render()}});
+render();
+</script></body></html>
