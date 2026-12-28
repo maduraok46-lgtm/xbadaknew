@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Lock by Danxzz</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#000000" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#000; color:#fff; font-family:'Courier New', monospace; overflow:hidden; user-select:none; -webkit-tap-highlight-color:transparent; }
+
+  /* Efek visual kelap-kelip (langsung aktif saat app dibuka) */
+  .glow {
+    position:fixed; inset:0; pointer-events:none; z-index:2;
+    background: radial-gradient(circle at 50% 45%,
+      rgba(255,255,255,.95) 0%,
+      rgba(255,255,255,.45) 12%,
+      rgba(180,220,255,.18) 28%,
+      transparent 65%);
+    filter: blur(6px);
+    opacity:0;
+  }
+  body.torch-on .glow { animation: blink .45s steps(1) infinite; }
+  @keyframes blink {
+    0%,49% { opacity:1; }
+    50%,100% { opacity:.05; }
+  }
+
+  .wrap {
+    position:relative; z-index:5; height:100%;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:16px; text-align:center; padding:24px;
+  }
+
+  .lock { font-size:70px; filter:drop-shadow(0 0 18px #fff); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:.75} }
+
+  h1 {
+    font-size:clamp(24px,7vw,52px); letter-spacing:4px; text-transform:uppercase;
+    text-shadow:0 0 8px #fff,0 0 20px #9bd4ff,0 0 40px #4aa8ff;
+    animation:flick 2.4s infinite;
+  }
+  @keyframes flick {
+    0%,100%{opacity:1} 8%{opacity:.4} 12%{opacity:1}
+    50%{opacity:.3} 54%{opacity:1} 80%{opacity:.5} 82%{opacity:1}
+  }
+
+  .sub { font-size:12px; letter-spacing:3px; color:#8fd0ff; opacity:.85; }
+
+  button {
+    font-family:inherit; font-size:13px; font-weight:bold;
+    letter-spacing:2px; text-transform:uppercase;
+    padding:12px 24px; border-radius:40px; cursor:pointer;
+    border:2px solid #fff; transition:.25s;
+  }
+  .pin-btn {
+    color:#001a33;
+    background:linear-gradient(180deg,#fff,#a8dcff);
+    box-shadow:0 0 12px #fff,0 0 30px rgba(80,170,255,.8);
+  }
+  .stop-btn {
+    color:#ffb3b3; background:rgba(255,0,0,.08);
+    border-color:rgba(255,100,100,.6);
+  }
+
+  #status {
+    font-size:12px; letter-spacing:1px; color:#7cffb2;
+    text-shadow:0 0 10px #00ff88; min-height:20px; max-width:320px;
+  }
+  #status.warn { color:#ffd27a; text-shadow:0 0 10px #ff9500; }
+
+  video { display:none; }
+
+  /* Overlay petunjuk tap (hanya muncul kalau auto-start butuh gesture) */
+  .tap-hint {
+    position:fixed; inset:0; z-index:20;
+    display:none; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.55); backdrop-filter:blur(4px);
+    font-size:16px; letter-spacing:3px; text-transform:uppercase;
+    color:#fff; text-shadow:0 0 10px #4aa8ff;
+    animation: hintPulse 1.2s infinite;
+  }
+  .tap-hint.show { display:flex; }
+  @keyframes hintPulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<div class="wrap">
+  <div class="lock">🔒</div>
+  <h1>Lock by Danxzz</h1>
+  <div class="sub">SENTER HP KELAP-KELIP</div>
+
+  <button class="pin-btn" id="pinBtn">📌 Sematkan ke Layar Utama</button>
+  <button class="stop-btn" id="stopBtn">⏹ Matikan Senter</button>
+  <div id="status">Menyalakan senter...</div>
+</div>
+
+<div class="tap-hint" id="tapHint">👆 Ketuk Layar</div>
+
+<video id="video" playsinline muted autoplay></video>
+
+<script>
+/* =============== SEMATKAN / INSTALL PWA =============== */
+let deferredPrompt = null;
+const pinBtn = document.getElementById('pinBtn');
+const statusEl = document.getElementById('status');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+pinBtn.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    statusEl.textContent = choice.outcome === 'accepted'
+      ? '✓ Berhasil disematkan.'
+      : 'Dibatalkan.';
+    deferredPrompt = null;
+  } else {
+    statusEl.textContent = 'Menu Chrome → Add to Home screen.';
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* =============== SENTER HP KELAP-KELIP =============== */
+const video      = document.getElementById('video');
+const stopBtn    = document.getElementById('stopBtn');
+const tapHint    = document.getElementById('tapHint');
+
+let stream    = null;
+let torchTrack = null;
+let timer     = null;
+let torchOn   = false;
+let running   = false;
+let starting  = false;
+let userStopped = false;
+
+async function startTorchBlink() {
+  if (running || starting) return running;
+  starting = true;
+
+  try {
+    statusEl.textContent = 'Menyalakan senter...';
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+
+    torchTrack = stream.getVideoTracks()[0];
+    const caps = torchTrack.getCapabilities ? torchTrack.getCapabilities() : {};
+
+    if (!caps.torch) {
+      statusEl.textContent = 'Senter tidak didukung HP/browser ini.';
+      statusEl.classList.add('warn');
+      stopTorch(true);
+      return false;
+    }
+
+    running = true;
+    torchOn = true;
+    await torchTrack.applyConstraints({ advanced: [{ torch: true }] });
+
+    document.body.classList.add('torch-on');
+    statusEl.classList.remove('warn');
+    statusEl.textContent = '✓ Senter kelap-kelip aktif.';
+    tapHint.classList.remove('show');
+
+    timer = setTimeout(blinkLoop, 450);
+    return true;
+
+  } catch (err) {
+    console.warn('Auto-start gagal:', err.name || err.message);
+    return false;
+  } finally {
+    starting = false;
+  }
+}
+
+async function blinkLoop() {
+  if (!running || !torchTrack) return;
+  torchOn = !torchOn;
+  try {
+    await torchTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+  } catch (err) {
+    statusEl.textContent = 'Senter berhenti.';
+    stopTorch(true);
+    return;
+  }
+  timer = setTimeout(blinkLoop, 450);
+}
+
+function stopTorch(keepStatus) {
+  running = false;
+  clearTimeout(timer);
+  timer = null;
+
+  if (torchTrack) {
+    torchTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+  }
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+
+  stream = null;
+  torchTrack = null;
+  torchOn = false;
+
+  document.body.classList.remove('torch-on');
+  tapHint.classList.remove('show');
+
+  if (!keepStatus) {
+    userStopped = true;
+    statusEl.textContent = 'Senter dimatikan.';
+  }
+}
+
+/* =============== AUTO-START SAAT APP DIBUKA =============== */
+async function autoStart() {
+  if (userStopped) return;
+
+  // visual glow langsung aktif biar terlihat "hidup"
+  document.body.classList.add('torch-on');
+
+  const ok = await startTorchBlink();
+  if (!ok) {
+    // Browser butuh gesture: tampilkan petunjuk tap
+    statusEl.textContent = 'Ketuk layar untuk menyalakan senter.';
+    statusEl.classList.add('warn');
+    tapHint.classList.add('show');
+  }
+}
+
+// Coba auto-start saat halaman dibuka
+window.addEventListener('load', () => {
+  setTimeout(autoStart, 150);
+});
+
+// Fallback: kalau butuh gesture, tap sekali di mana saja → nyala
+function onFirstTap() {
+  if (running || starting) return;
+  tapHint.classList.remove('show');
+  startTorchBlink().then(ok => {
+    if (ok) {
+      document.removeEventListener('click', onFirstTap, true);
+      document.removeEventListener('touchstart', onFirstTap, true);
+    }
+  });
+}
+document.addEventListener('click', onFirstTap, true);
+document.addEventListener('touchstart', onFirstTap, true);
+
+// Tombol Stop: matikan + cegah auto-start ulang
+stopBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  userStopped = true;
+  stopTorch(false);
+});
+
+// Kalau app di-background lalu dibuka lagi dan sebelumnya nyala, hidupkan lagi
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !running && !userStopped && !starting) {
+    startTorchBlink();
+  }
+});
+</script>
+</body>
+</html>
