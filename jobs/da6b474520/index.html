@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>GMAIL INJECTOR — Admin Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#541323;--red:#f01848;--muted:#aaa}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+main{max-width:760px;margin:auto}
+header,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px}
+header{background:linear-gradient(135deg,#210811,#101010)}
+h1{margin:0 0 7px;color:var(--red);font-size:25px;letter-spacing:1px}
+h2{font-size:16px;margin:0 0 14px}
+small,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric{background:#101010;border:1px solid #38202a;border-radius:11px;padding:15px}
+.metric strong{display:block;color:var(--red);font-size:25px;margin-top:8px;overflow-wrap:anywhere}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #663044;background:#090909;color:white;font-size:16px;margin:7px 0 10px}
+button{width:100%;border:0;border-radius:9px;padding:13px;background:#c8103c;color:white;font-weight:700;font-size:15px}
+button:active{filter:brightness(1.2)}
+button.secondary{background:#292329;border:1px solid #5b3945}
+.progress{height:12px;background:#333;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar{height:100%;width:0;background:var(--red);transition:width .2s}
+.log{padding:10px 0;border-bottom:1px solid #292329;font-size:13px;overflow-wrap:anywhere}
+.log:last-child{border:0}
+.note{font-size:12px;line-height:1.5;color:#bbb}
+footer{text-align:center;color:#777;font-size:12px;padding:8px}
+@media(max-width:380px){body{padding:11px}.grid{gap:8px}.metric{padding:11px}.metric strong{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>GMAIL INJECTOR</h1>
+  <small>ZERO99-STYLE • ADMIN DASHBOARD</small>
+</header>
+
+<section class="grid" aria-label="Statistik">
+  <div class="metric"><small>LIMIT HARIAN</small><strong>100</strong></div>
+  <div class="metric"><small>HARGA PER PENGGUNA</small><strong>Rp4.000</strong></div>
+  <div class="metric"><small>PENGGUNA TERCATAT HARI INI</small><strong id="used">0</strong></div>
+  <div class="metric"><small>TOTAL NILAI SIMULASI</small><strong id="income">Rp0</strong></div>
+</section>
+
+<section class="card">
+  <h2>Penggunaan harian</h2>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="remaining" class="muted">Sisa limit: 100</div>
+</section>
+
+<section class="card">
+  <h2>Catat pengguna</h2>
+  <label for="username" class="muted">Nama atau ID pengguna</label>
+  <input id="username" maxlength="60" autocomplete="off" placeholder="Masukkan nama / ID pengguna">
+  <button id="addButton" type="button">CATAT PENGGUNA</button>
+  <p class="note">Pencatatan ini hanya untuk dashboard lokal. Tidak membuat akun Gmail, tidak mengakses Zero99, dan tidak meminta password atau kode OTP.</p>
+</section>
+
+<section class="card">
+  <h2>Riwayat aktivitas hari ini</h2>
+  <div id="logs" class="muted">Belum ada aktivitas.</div>
+  <button class="secondary" id="clearButton" type="button" style="margin-top:14px">HAPUS RIWAYAT LOKAL</button>
+</section>
+
+<footer>Data disimpan di browser perangkat ini • Bukan sistem pembayaran atau layanan Gmail resmi</footer>
+</main>
+
+<script>
+"use strict";
+const LIMIT = 100;
+const PRICE = 4000;
+const STORAGE_KEY = "safe_gmail_dashboard_v1";
+
+function todayKey(){
+  const d = new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+function loadData(){
+  let data;
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
+  catch (_) { data = null; }
+  if(!data || data.date !== todayKey() || !Array.isArray(data.logs)){
+    data = {date:todayKey(),used:0,logs:[]};
+    saveData(data);
+  }
+  data.used = Math.max(0,Math.min(LIMIT,Number(data.used)||0));
+  return data;
+}
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function render(){
+  const data = loadData();
+  document.getElementById("used").textContent = data.used;
+  document.getElementById("income").textContent = "Rp"+(data.used*PRICE).toLocaleString("id-ID");
+  document.getElementById("remaining").textContent = "Sisa limit: "+(LIMIT-data.used);
+  document.getElementById("bar").style.width = (data.used/LIMIT*100)+"%";
+  document.getElementById("addButton").disabled = data.used >= LIMIT;
+  document.getElementById("logs").innerHTML = data.logs.length
+    ? data.logs.map(item => '<div class="log">'+escapeHTML(item)+'</div>').join("")
+    : "Belum ada aktivitas.";
+}
+document.getElementById("addButton").addEventListener("click",()=>{
+  const input = document.getElementById("username");
+  const name = input.value.trim();
+  if(!name){alert("Masukkan nama atau ID pengguna.");input.focus();return;}
+  const data = loadData();
+  if(data.used >= LIMIT){alert("Limit harian 100 pengguna sudah tercapai.");render();return;}
+  data.used += 1;
+  data.logs.unshift(new Date().toLocaleTimeString("id-ID")+" — "+name+" — Rp4.000");
+  saveData(data);
+  input.value = "";
+  render();
+});
+document.getElementById("clearButton").addEventListener("click",()=>{
+  if(!confirm("Hapus seluruh riwayat lokal hari ini?")) return;
+  const data = loadData();
+  data.logs = [];
+  data.used = 0;
+  saveData(data);
+  render();
+});
+render();
+</script>
+</body>
+</html>
