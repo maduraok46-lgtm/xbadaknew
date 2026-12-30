@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUXLEY EXECUTION</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #050914;
+    color: white;
+    overflow-x: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: rgba(5,9,20,.95);
+    border-bottom: 1px solid #14233b;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #35c5ff;
+}
+
+nav a {
+    color: #b9c9df;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #35c5ff;
+}
+
+.hero {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 50px 20px;
+    background:
+      radial-gradient(ellipse at center, #102b50 0%, #050914 65%);
+}
+
+.tag {
+    border: 1px solid #168ed2;
+    padding: 8px 18px;
+    border-radius: 30px;
+    color: #45c9ff;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(40px, 8vw, 75px);
+    font-weight: 800;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg,#fff,#38bfff,#1768ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    color: #9db0ca;
+    max-width: 600px;
+    line-height: 1.8;
+    margin: 20px auto 30px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 30px;
+    background: #087cda;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    box-shadow: 0 0 20px #087cda66;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: #35baff;
+    transform: translateY(-4px);
+}
+
+section {
+    padding: 75px 8%;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 40px;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 22px;
+}
+
+.card {
+    background: #0b1425;
+    border: 1px solid #1b3554;
+    border-radius: 14px;
+    padding: 30px 22px;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: #21baff;
+    box-shadow: 0 0 25px #168ed233;
+}
+
+.card .icon {
+    font-size: 32px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    color: #48c6ff;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #9aacc5;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.about {
+    text-align: center;
+    background: #080f1e;
+}
+
+.about p {
+    max-width: 700px;
+    margin: auto;
+    color: #9aacc5;
+    line-height: 1.9;
+}
+
+.cta {
+    text-align: center;
+    background: radial-gradient(circle,#10294a,#050914 70%);
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    border-top: 1px solid #14233b;
+    color: #71849f;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav a {
+        margin: 0 8px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">HUXLEY.</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<div class="hero" id="home">
+    <div class="tag">NEXT GENERATION PLATFORM</div>
+
+    <h1>HUXLEY<br>EXECUTION</h1>
+
+    <p>
+        Welcome to Huxley Execution.
+        A modern digital platform designed with
+        advanced technology, speed, and precision.
+    </p>
+
+    <a href="#features" class="btn">GET STARTED →</a>
+</div>
+
+<section id="features">
+    <h2 class="section-title">OUR FEATURES</h2>
+
+    <div class="features">
+
+        <div class="card">
+            <div class="icon">⚡</div>
+            <h3>High Performance</h3>
+            <p>Experience a responsive and efficient platform interface.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🔒</div>
+            <h3>Security</h3>
+            <p>Security-focused design for a more reliable user experience.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🚀</div>
+            <h3>Advanced System</h3>
+            <p>Modern interface with a streamlined digital experience.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📊</div>
+            <h3>Smart Dashboard</h3>
+            <p>A clean dashboard concept to organize your activities.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="about" id="about">
+    <h2 class="section-title">ABOUT HUXLEY</h2>
+    <p>
+        Huxley Execution is a modern digital platform concept
+        built around innovation, performance, and simplicity.
+        Discover a new way to experience digital technology.
+    </p>
+</section>
+
+<section class="cta" id="contact">
+    <h2 class="section-title">READY TO START?</h2>
+    <p style="color:#9aacc5;margin-bottom:25px">
+        Explore the Huxley Execution experience.
+    </p>
+    <a href="mailto:contact@example.com" class="btn">
+        CONTACT US
+    </a>
+</section>
+
+<footer>
+    © 2026 HUXLEY EXECUTION. All Rights Reserved.
+</footer>
+
+</body>
+</html>
