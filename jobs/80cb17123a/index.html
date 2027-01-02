@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Geometry Dash - Stereo Madness</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071426;color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;touch-action:none;
+ user-select:none;-webkit-user-select:none
+}
+#game{
+ position:absolute;inset:0;
+ width:100%;height:100%;
+ display:block
+}
+#top{
+ position:absolute;top:10px;left:12px;right:12px;
+ display:flex;justify-content:space-between;
+ align-items:center;z-index:2;pointer-events:none;
+}
+#title{
+ font-size:clamp(14px,3vw,23px);
+ font-weight:1000;color:#4beaff;
+ text-shadow:2px 3px #0870a9;
+}
+#level{
+ font-size:11px;font-weight:bold;
+ background:#102d4b;padding:8px 12px;
+ border:2px solid #52dcff;border-radius:7px
+}
+#progress{
+ position:absolute;top:53px;left:12%;width:76%;
+ height:9px;background:#172c49;
+ border:1px solid #b2eaff;
+ border-radius:20px;overflow:hidden;z-index:2;
+}
+#fill{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#24d7ff,#b4ffff);
+ box-shadow:0 0 12px #00eaff;
+}
+#percent{
+ position:absolute;top:68px;left:0;right:0;
+ text-align:center;font-size:12px;
+ font-weight:bold;z-index:2
+}
+#buttons{
+ position:absolute;bottom:16px;left:15px;right:15px;
+ display:flex;justify-content:space-between;
+ z-index:3;pointer-events:none;
+}
+#buttons button{pointer-events:auto}
+button{
+ border:2px solid white;border-radius:10px;
+ padding:12px 18px;font-weight:900;
+ color:white;background:#159ac7;
+ box-shadow:0 4px #075b88;
+}
+button:active{transform:translateY(3px);box-shadow:none}
+#jump{
+ width:83px;height:83px;border-radius:50%;
+ background:linear-gradient(#ff66ce,#c21a9c);
+ font-size:16px;
+}
+#pause{
+ background:#16395c;border-color:#65dfff;
+}
+#overlay{
+ position:absolute;inset:0;z-index:5;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;
+ background:linear-gradient(135deg,#102b52f5,#07152bf5);
+ text-align:center;padding:15px;
+}
+#panel{
+ width:min(420px,94vw);
+ padding:20px;
+ border:3px solid #65eaff;
+ border-radius:17px;
+ background:linear-gradient(145deg,#245080,#122744);
+ box-shadow:0 8px #061326,0 0 30px #00dfff44;
+}
+.logo{
+ font-size:clamp(30px,7vw,53px);
+ font-weight:1000;color:#5beeff;
+ text-shadow:3px 4px #0875b3,0 0 22px #00dfff;
+}
+.sub{font-size:11px;letter-spacing:4px;color:#c5f4ff}
+.big{
+ width:100%;margin-top:13px;padding:15px;
+ font-size:17px;background:linear-gradient(#62efff,#0798d4);
+ color:#08233b;
+}
+.secondary{
+ background:#24496c;color:white;
+ margin-top:9px;width:100%;
+}
+#controls{display:none}
+.hidden{display:none!important}
+.small{font-size:11px;color:#b9d6ed;line-height:1.5}
+#rotate{
+ display:none;position:absolute;inset:0;z-index:10;
+ background:#071426;color:white;
+ align-items:center;justify-content:center;
+ text-align:center;font-weight:bold;
+}
+@media(orientation:portrait){
+ #rotate{display:flex}
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="top">
+ <div id="title">GEOMETRY DASH</div>
+ <div id="level">STEREO MADNESS</div>
+</div>
+
+<div id="progress"><div id="fill"></div></div>
+<div id="percent">0%</div>
+
+<div id="buttons">
+ <button id="pause">Ⅱ</button>
+ <button id="jump">JUMP</button>
+</div>
+
+<div id="overlay">
+ <div class="logo">GEOMETRY DASH</div>
+ <div class="sub">STEREO MADNESS</div>
+ <div id="panel">
+  <div style="font-size:64px;color:#48eaff">▣</div>
+  <h2>STEREO MADNESS</h2>
+  <p class="small">Are you ready?</p>
+  <button class="big" id="start">▶ PLAY</button>
+  <button class="secondary" id="practice">PRACTICE MODE</button>
+  <p class="small">Touch to jump • Hold to keep jumping after landing</p>
+ </div>
+</div>
+
+<div id="rotate">
+ <div>
+  <div style="font-size:55px">📱</div>
+  ROTATE YOUR PHONE<br>TO LANDSCAPE
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const W=960,H=540,FLOOR=414;
+let scale=1,offsetX=0,offsetY=0;
+let running=false,paused=false,practice=false;
+let camera=0,attempt=1,progress=0;
+let last=0,player=null;
+let particles=[],objects=[],coins=[];
+let finish=11300;
+let holding=false;
+let audio=null;
+let collected=0;
+let checkpoint=0;
+let shake=0;
+
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=innerWidth*dpr;
+ canvas.height=innerHeight*dpr;
+ scale=Math.min(canvas.width/W,canvas.height/H);
+ offsetX=(canvas.width-W*scale)/2;
+ offsetY=(canvas.height-H*scale)/2;
+}
+addEventListener("resize",resize);
+resize();
+
+// Audio synthesized locally
+function beep(freq=500,duration=.09){
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==="suspended")audio.resume();
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+  o.type="square";
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(.035,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  o.connect(g);g.connect(audio.destination);
+  o.start();o.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+
+// Hand-built Stereo-inspired level
+function buildLevel(){
+ objects=[];
+ coins=[];
+ const add=(x,type,n=1)=>objects.push({x,type,n,used:false});
+
+ // Opening jumps
+ add(800,"spike");
+ add(1090,"double");
+ add(1510,"spike");
+ add(1770,"double");
+ add(2140,"block");
+ add(2450,"spike");
+ add(2740,"triple");
+ add(3250,"double");
+ add(3590,"block");
+ add(3920,"triple");
+
+ // Platform and orb section
+ add(4430,"platform");
+ add(4610,"spike");
+ add(4800,"pad");
+ add(5120,"double");
+ add(5420,"triple");
+ add(5750,"block");
+ add(6080,"double");
+
+ // More challenging sequence
+ add(6470,"triple");
+ add(6800,"double");
+ add(7120,"platform");
+ add(7300,"spike");
+ add(7500,"double");
+ add(7830,"triple");
+ add(8180,"block");
+ add(8500,"double");
+ add(8810,"triple");
+ add(9140,"double");
+ add(9490,"block");
+ add(9820,"triple");
+ add(10180,"double");
+ add(10500,"triple");
+ add(10950,"finish");
+
+ coins=[
+  {x:2010,y:285,got:false},
+  {x:4780,y:260,got:false},
+  {x:8200,y:265,got:false}
+ ];
+ finish=11400;
+}
+
+function newPlayer(){
+ return {
+  x:190,y:FLOOR-42,vy:0,
+  rotation:0,grounded:true,
+  size:42
+ };
+}
+
+function startGame(isPractice=false){
+ practice=isPractice;
+ attempt=1;
+ checkpoint=0;
+ camera=0;
+ progress=0;
+ collected=0;
+ particles=[];
+ buildLevel();
+ player=newPlayer();
+ running=true;paused=false;holding=false;
+ document.getElementById("overlay").classList.add("hidden");
+ document.getElementById("progress").style.display="block";
+ document.getElementById("percent").style.display="block";
+ document.getElementById("buttons").style.display="flex";
+ updateHUD();
+ beep(700);
+}
+
+function updateHUD(){
+ document.getElementById("fill").style.width=progress+"%";
+ document.getElementById("percent").textContent=
+ Math.floor(progress)+"%";
+}
+
+function reset(){
+ attempt++;
+ if(practice&&checkpoint>0){
+  camera=checkpoint;
+  player=newPlayer();
+ }else{
+  camera=0;
+  player=newPlayer();
+  buildLevel();
+  collected=0;
+ }
+ particles=[];
+ progress=Math.min(99,camera/finish*100);
+ running=true;paused=false;
+ document.getElementById("overlay").classList.add("hidden");
+ document.getElementById("buttons").style.display="flex";
+ updateHUD();
+}
+
+function showScreen(title,description,buttons){
+ running=false;holding=false;
+ document.getElementById("buttons").style.display="none";
+ document.getElementById("overlay").classList.remove("hidden");
+ const p=document.getElementById("panel");
+ p.innerHTML=`
+  <h2>${title}</h2>
+  <p class="small">${description}</p>
+  <div id="actions"></div>`;
+ const actions=document.getElementById("actions");
+ buttons.forEach(b=>{
+  const el=document.createElement("button");
+  el.className=b.primary?"big":"secondary";
+  el.textContent=b.label;
+  el.onclick=b.action;
+  actions.appendChild(el);
+ });
+}
+
+function die(){
+ if(!running)return;
+ running=false;
+ shake=12;
+ explode(player.x,player.y,"#48eaff",35);
+ beep(100,.35);
+ showScreen("LEVEL FAILED",
+  "Attempt "+attempt+" • Progress "+Math.floor(progress)+"%",[
+   {label:"↻ RETRY",primary:true,action:reset},
+   {label:"MAIN MENU",action:home}
+  ]);
+}
+
+function win(){
+ progress=100;
+ updateHUD();
+ beep(1000,.5);
+ showScreen("LEVEL COMPLETE!",
+  "You completed Stereo Madness! ◆ "+collected+"/3 coins",[
+   {label:"PLAY AGAIN",primary:true,action:()=>startGame(practice)},
+   {label:"MAIN MENU",action:home}
+  ]);
+}
+
+function home(){
+ running=false;
+ document.getElementById("buttons").style.display="none";
+ document.getElementById("overlay").classList.remove("hidden");
+ document.getElementById("panel").innerHTML=`
+  <div style="font-size:65px;color:#48eaff">▣</div>
+  <h2>STEREO MADNESS</h2>
+  <p class="small">Classic-inspired Geometry Dash level</p>
+  <button class="big" id="start">▶ PLAY</button>
+  <button class="secondary" id="practice">PRACTICE MODE</button>
+  <p class="small">Touch to jump • Avoid the spikes!</p>`;
+ document.getElementById("start").onclick=()=>startGame(false);
+ document.getElementById("practice").onclick=()=>startGame(true);
+}
+
+document.getElementById("start").onclick=()=>startGame(false);
+document.getElementById("practice").onclick=()=>startGame(true);
+
+// Touch controls
+function jump(){
+ if(!running||paused)return;
+ if(player.grounded){
+  player.vy=-690;
+  player.grounded=false;
+  beep(540);
+ }
+}
+const jumpButton=document.getElementById("jump");
+jumpButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ holding=true;
+ jump();
+});
+jumpButton.addEventListener("pointerup",()=>{
+ holding=false;
+});
+jumpButton.addEventListener("pointercancel",()=>{
+ holding=false;
+});
+jumpButton.addEventListener("pointerleave",()=>{
+ holding=false;
+});
+
+// Tap anywhere in game area
+canvas.addEventListener("pointerdown",e=>{
+ if(running&&!paused){
+  holding=true;
+  jump();
+ }
+});
+canvas.addEventListener("pointerup",()=>holding=false);
+canvas.addEventListener("pointercancel",()=>holding=false);
+
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"){
+  e.preventDefault();
+  if(!holding){holding=true;jump()}
+ }
+});
+document.addEventListener("keyup",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp")holding=false;
+});
+
+document.getElementById("pause").onclick=()=>{
+ if(!running)return;
+ paused=!paused;
+ if(paused){
+  holding=false;
+  showScreen("PAUSED","Game paused",[
+   {label:"▶ CONTINUE",primary:true,action:()=>{
+    paused=false;
+    document.getElementById("overlay").classList.add("hidden");
+    document.getElementById("buttons").style.display="flex";
+   }},
+   {label:"RESTART",action:reset},
+   {label:"MAIN MENU",action:home}
+  ]);
+ }
+};
+
+// Particles
+function explode(x,y,color,n){
+ for(let i=0;i<n;i++){
+  const a=Math.random()*Math.PI*2;
+  const v=80+Math.random()*280;
+  particles.push({
+   x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+   color,life:.8+Math.random()*.5,
+   size:3+Math.random()*6
+  });
+ }
+}
+
+// Background decorations
+function background(){
+ const grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,"#164f8e");
+ grad.addColorStop(1,"#102a53");
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
+
+ // Stars
+ for(let i=0;i<55;i++){
+  let x=(i*173-camera*.12)%W;
+  if(x<0)x+=W;
+  let y=40+(i*79)%300;
+  ctx.fillStyle="#a6e9ff66";
+  ctx.fillRect(x,y,3,3);
+ }
+
+ // Moving geometric mountains
+ for(let i=0;i<10;i++){
+  let x=(i*150-camera*.18)%1200;
+  if(x<-150)x+=1200;
+  ctx.fillStyle="#164078";
+  ctx.beginPath();
+  ctx.moveTo(x,FLOOR);
+  ctx.lineTo(x+75,FLOOR-120-(i%3)*30);
+  ctx.lineTo(x+150,FLOOR);
+  ctx.fill();
+ }
+
+ // Grid
+ ctx.strokeStyle="#48dfff24";
+ ctx.lineWidth=1;
+ let off=-(camera*.35)%50;
+ for(let x=off;x<W;x+=50){
+  ctx.beginPath();ctx.moveTo(x,0);
+  ctx.lineTo(x,FLOOR);ctx.stroke();
+ }
+ for(let y=0;y<FLOOR;y+=50){
+  ctx.beginPath();ctx.moveTo(0,y);
+  ctx.lineTo(W,y);ctx.stroke();
+ }
+
+ // Ground
+ ctx.fillStyle="#183c69";
+ ctx.fillRect(0,FLOOR,W,H-FLOOR);
+ ctx.fillStyle="#56edff";
+ ctx.fillRect(0,FLOOR,W,5);
+ for(let x=-(camera%50);x<W;x+=50){
+  ctx.strokeStyle="#5be9ff88";
+  ctx.lineWidth=2;
+  ctx.strokeRect(x,FLOOR+7,43,43);
+ }
+}
+
+// Character
+function drawCube(){
+ const p=player;
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.rotate(p.rotation);
+
+ const g=ctx.createLinearGradient(-21,-21,21,21);
+ g.addColorStop(0,"#ffffff");
+ g.addColorStop(.25,"#5bf5ff");
+ g.addColorStop(1,"#1684df");
+
+ ctx.shadowBlur=18;
+ ctx.shadowColor="#00eaff";
+ ctx.fillStyle=g;
+ ctx.fillRect(-21,-21,42,42);
+
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=3;
+ ctx.strokeRect(-21,-21,42,42);
+
+ // Eyes
+ ctx.fillStyle="#123052";
+ ctx.fillRect(-13,-9,10,13);
+ ctx.fillRect(5,-9,10,13);
+
+ // Mouth
+ ctx.fillStyle="#123052";
+ ctx.fillRect(-9,11,18,4);
+ ctx.restore();
+}
+
+// Spike artwork
+function drawSpike(x){
+ ctx.save();
+ ctx.shadowBlur=12;
+ ctx.shadowColor="#ff42e7";
+ ctx.fillStyle="#ed43cf";
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(x,FLOOR);
+ ctx.lineTo(x+20,FLOOR-45);
+ ctx.lineTo(x+40,FLOOR);
+ ctx.closePath();
+ ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+
+// Blocks
+function drawBlock(x){
+ ctx.fillStyle="#f7a13d";
+ ctx.fillRect(x,FLOOR-45,45,45);
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=2;
+ ctx.strokeRect(x,FLOOR-45,45,45);
+ ctx.strokeStyle="#8a4e26";
+ ctx.beginPath();
+ ctx.moveTo(x+22,FLOOR-43);
+ ctx.lineTo(x+22,FLOOR-2);
+ ctx.stroke();
+}
+
+// Platforms
+function drawPlatform(x){
+ ctx.fillStyle="#e99b36";
+ ctx.fillRect(x,FLOOR-75,110,75);
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=2;
+ ctx.strokeRect(x,FLOOR-75,110,75);
+ ctx.fillStyle="#ffcf5d";
+ ctx.fillRect(x,FLOOR-80,110,7);
+}
+
+// Jump pad
+function drawPad(x){
+ ctx.fillStyle="#ffe23b";
+ ctx.shadowBlur=15;
+ ctx.shadowColor="#ffe23b";
+ ctx.fillRect(x,FLOOR-12,50,12);
+ ctx.fillStyle="white";
+ ctx.fillRect(x+8,FLOOR-17,34,5);
+ ctx.shadowBlur=0;
+}
+
+// Saw
+function drawSaw(x){
+ ctx.save();
+ ctx.translate(x,FLOOR-27);
+ ctx.rotate(performance.now()*.002);
+ ctx.fillStyle="#d8e9ff";
+ ctx.shadowBlur=14;ctx.shadowColor="white";
+ ctx.beginPath();
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12;
+  const r=i%2?23:35;
+  ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ }
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle="#304f77";
+ ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawObject(o){
+ const x=o.x-camera;
+ if(x<-150||x>W+150)return;
+
+ if(o.type==="spike")drawSpike(x);
+ if(o.type==="double"){
+  drawSpike(x);drawSpike(x+38);
+ }
+ if(o.type==="triple"){
+  drawSpike(x);drawSpike(x+38);drawSpike(x+76);
+ }
+ if(o.type==="block")drawBlock(x);
+ if(o.type==="platform")drawPlatform(x);
+ if(o.type==="pad")drawPad(x);
+ if(o.type==="saw")drawSaw(x);
+ if(o.type==="finish"){
+  ctx.fillStyle="white";
+  ctx.fillRect(x,80,5,FLOOR-80);
+  ctx.fillStyle="#ffed42";
+  ctx.font="bold 24px Arial";
+  ctx.fillText("FINISH",x-40,70);
+ }
+}
+
+function drawCoins(){
+ coins.forEach(c=>{
+  if(c.got)return;
+  const x=c.x-camera;
+  if(x<-30||x>W+30)return;
+  ctx.save();
+  ctx.translate(x,c.y);
+  ctx.rotate(performance.now()*.001);
+  ctx.shadowBlur=17;
+  ctx.shadowColor="#ffe548";
+  ctx.fillStyle="#ffdc35";
+  ctx.beginPath();
+  ctx.arc(0,0,13,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#a66b16";
+  ctx.font="bold 14px Arial";
+  ctx.fillText("$",-5,5);
+  ctx.restore();
+ });
+}
+
+function update(dt){
+ if(!running||paused)return;
+ const p=player;
+
+ camera+=310*dt;
+
+ // Cube physics
+ p.vy+=1750*dt;
+ p.y+=p.vy*dt;
+
+ if(p.y>=FLOOR-42){
+  p.y=FLOOR-42;
+  p.vy=0;
+  p.grounded=true;
+ }else{
+  p.grounded=false;
+ }
+
+ if(!p.grounded){
+  p.rotation+=dt*8;
+ }else{
+  p.rotation=Math.round(p.rotation/(Math.PI/2))*(Math.PI/2);
+ }
+
+ // Hold to auto-jump after landing
+ if(holding&&p.grounded){
+  p.vy=-690;
+  p.grounded=false;
+  beep(500,.05);
+ }
+
+ // Collision detection
+ for(const o of objects){
+  const x=o.x-camera;
+  if(x<-100||x>W+100)continue;
+
+  if(o.type==="pad"&&!o.used){
+   if(p.x+17>x&&p.x-17<x+50&&
+      p.y+21>FLOOR-15&&p.grounded){
+    p.vy=-850;
+    p.grounded=false;
+    o.used=true;
+    beep(900);
+   }
+   continue;
+  }
+
+  if(o.type==="finish"&&camera>=o.x){
+   win();return;
+  }
+
+  let width=40;
+  let top=FLOOR-45;
+
+  if(o.type==="double")width=78;
+  if(o.type==="triple")width=116;
+  if(o.type==="block")width=45;
+  if(o.type==="platform"){
+   width=110;top=FLOOR-75;
+  }
+
+  if(p.x+16>x+5&&p.x-16<x+width-5&&
+     p.y+17>top+6&&p.y-17<FLOOR){
+   die();return;
+  }
+ }
+
+ // Coin collection
+ coins.forEach(c=>{
+  if(!c.got&&Math.abs(c.x-camera-p.x)<27&&
+     Math.abs(c.y-p.y)<30){
+   c.got=true;
+   collected++;
+   beep(1100);
+  }
+ });
+
+ // Practice checkpoints
+ if(practice&&camera-checkpoint>1600){
+  checkpoint=camera;
+ }
+
+ particles.forEach(p=>{
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.vy+=300*dt;
+  p.life-=dt;
+ });
+ particles=particles.filter(p=>p.life>0);
+
+ progress=Math.min(100,camera/finish*100);
+ updateHUD();
+}
+
+function drawParticles(){
+ particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,p.size,p.size);
+ });
+ ctx.globalAlpha=1;
+}
+
+function render(){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle="#071426";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ ctx.setTransform(scale,0,0,scale,offsetX,offsetY);
+
+ ctx.save();
+ if(shake>0){
+  ctx.translate((Math.random()-.5)*shake,
+                (Math.random()-.5)*shake);
+  shake*=.85;
+ }
+ background();
+ objects.forEach(drawObject);
+ drawCoins();
+ if(player)drawCube();
+ drawParticles();
+ ctx.restore();
+}
+
+function loop(t){
+ const dt=Math.min((t-last)/1000||0,.035);
+ last=t;
+ update(dt);
+ render();
+ requestAnimationFrame(loop);
+}
+
+home();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
